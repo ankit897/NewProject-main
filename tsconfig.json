@@ -12,5 +12,5 @@
     "types": ["vite/client", "node"],
     "paths": { "#shell-inputs": ["./src/no-inputs.ts"] }
   },
-  "include": ["src", "practice", "tests", "*.config.ts"]
+  "include": ["src", "practice", "tests", "lesson/*.ts", "*.config.ts"]
 }
