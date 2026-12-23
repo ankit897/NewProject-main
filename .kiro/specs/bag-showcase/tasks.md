@@ -203,12 +203,12 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Hand the owner the **exact phone-verified Gallery URL and published practice Bag Link**, the private `/owner` bookmark and the operating checklist in Notes. Leave the live practice bag published so the owner can open it. Any later live Hide or bio edit needs separate permission and is not a lesson task. A local teach-back can be rehearsed without live access; the live handoff stays **PENDING** until the two verified links are actually delivered.
     - _Requirements: 4.2, 7.5, 7.6, 7.8, 8.5, 8.8, 8.9, 8.10_
 
-- [ ] 9. Class 7: Read one offline sample with MCP (developer only)
+- [x] 9. Class 7: Read one offline sample with MCP (developer only)
   - **Pass before finishing:** The local client lists exactly `bag-sample://lesson/card` and reads `{"name":"Practice crescent","stock":"Available"}`. A different URI is refused. The website build and every visitor and owner action still work with the lesson entirely absent.
-  - [ ] 9.1 Wire an isolated stdio resource fixture to a lesson client
+  - [x] 9.1 Wire an isolated stdio resource fixture to a lesson client
     - Keep the server, client, development dependencies and one read-only sample JSON file in a separate lesson folder, outside the app entry points and Hosting output. The client uses `resources/list` then `resources/read` for the exact URI. No MCP tools, writes, arbitrary filesystem paths, network transport, production credentials, Firebase or Instagram connection.
     - _Requirements: 8.2, 8.3, 8.4_
-  - [ ] 9.2 Add required offline resource and website-independence tests
+  - [x] 9.2 Add required offline resource and website-independence tests
     - Check the exact sample and refusal of any other URI, with network disabled and no secrets. Check app dependencies and Hosting output; exercise the visitor and owner suites without installing or running the lesson. The owner never needs MCP.
     - _Requirements: 8.3, 8.4_
 

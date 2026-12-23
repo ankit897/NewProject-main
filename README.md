@@ -172,3 +172,7 @@ Follow `lesson/class-6.md`. **Part A** is a local rehearsal: import `lesson/seed
 | `firebase.json` | Classic Hosting target `catalogue`, `public: dist`, `**` → `/index.html`, `no-store` HTML. No site is bound. |
 
 `npm run test:emulator` ends with `npm run test:rehearsal`, which imports the seed and repeats Part A against a rehearsal build in `dist-rehearsal/`.
+
+## Class 7 · Read one offline sample with MCP (developer only)
+
+See `lesson/class-7.md`. The server, client, sample file and their single dev dependency live in `lesson/mcp/` with its own `package.json` and lockfile: `cd lesson/mcp && npm ci && npm run client && npm test`. The website never imports it. Its tests and build pass with that folder uninstalled.

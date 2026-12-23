@@ -27,5 +27,6 @@ test('the built files carry no price field, commerce function, service worker or
     expect(text, `${name}: price field`).not.toMatch(/["']price["']\s*:|name\s*[:=]\s*["']price|\bprice\s*:\s*\d/i);
     expect(text, `${name}: commerce`).not.toMatch(/add to cart|checkout|stripe|paypal|razorpay|paymentrequest|\bbuy now\b/i);
     expect(text, `${name}: service worker`).not.toMatch(/serviceWorker\.register|caches\.open|localStorage\.setItem\(["']catalogue/i);
+    expect(text, `${name}: MCP lesson`).not.toMatch(/bag-sample:\/\/|modelcontextprotocol|lesson\//);
   }
 });
