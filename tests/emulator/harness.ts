@@ -71,10 +71,11 @@ export function preparedPhoto(tag: number, width = 1200, height = 900): PhotoRec
 // ------------------------------------------------------------------ REST, as ordinary clients
 
 /** A REST address in the covered namespace. Pass an ID token to read or write as that user. */
-export function databaseUrl(path: string, idToken?: string): string {
+export function databaseUrl(path: string, idToken?: string, query: Readonly<Record<string, string>> = {}): string {
   const url = new URL(`/${path}.json`, databaseOrigin);
   url.searchParams.set('ns', coveredNamespace);
   if (idToken !== undefined) url.searchParams.set('auth', idToken);
+  for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
   return url.href;
 }
 
@@ -92,9 +93,9 @@ async function asResult(response: Response): Promise<RestResult> {
 export async function restRequest(
   method: 'GET' | 'PUT' | 'PATCH' | 'POST' | 'DELETE',
   path: string,
-  options: { readonly idToken?: string; readonly body?: unknown } = {},
+  options: { readonly idToken?: string; readonly body?: unknown; readonly query?: Readonly<Record<string, string>> } = {},
 ): Promise<RestResult> {
-  const response = await fetch(databaseUrl(path, options.idToken), {
+  const response = await fetch(databaseUrl(path, options.idToken, options.query), {
     method,
     cache: 'no-store',
     ...(options.body === undefined ? {} : { body: JSON.stringify(options.body), headers: { 'Content-Type': 'application/json' } }),

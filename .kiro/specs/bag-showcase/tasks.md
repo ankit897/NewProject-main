@@ -64,7 +64,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - A valid new ID, prepared photo and valid name produce one complete create with default stock and no required type. Invalid inputs or extra fields such as price cannot produce a valid create.
     - **Validates: Requirements 3.2, 5.1**
 
-- [-] 3. Class 3: Put the owner boundary in the database
+- [x] 3. Class 3: Put the owner boundary in the database
   - **Pass before moving on:** In the emulators the practice owner can read and update a hidden photo. A signed-out client and a signed-in client with a different UID cannot read that bag or photo, list the private collections, or change anything, even when they know the ID.
   - [x] 3.1 Configure the Auth/Realtime Database emulators and write deny-by-default rules
     - Use a demo project and a pinned practice owner UID. Grant no root reads or writes. Only `/published` is publicly listable. At a named bag **and** photo, require a current `true` marker for public reads. The owner may list bag metadata and read a named hidden photo. Do not grant public parent or shallow reads on `/bags` or `/photos`.
@@ -74,7 +74,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Use the official Firebase email/password Auth and database SDKs with a pre-provisioned owner. Gate the editor on the UID, clear private views on sign-out/expiry and enforce the actual permissions with rules. No app sign-up, shared password, Admin SDK key or database secret. Never pass an owner session to public reads.
     - Wire Class 2’s operations to atomic create and field-specific updates. Provide an acknowledged-write result and a fresh owner read for uncertain outcomes. Keep the development connections local; an unset target must not fall back to a live account.
     - _Requirements: 3.1, 3.2, 3.3, 4.1, 4.3, 4.5, 8.1, 8.4_
-  - [ ] 3.3 Add required direct rules tests for anonymous, wrong-UID and owner clients
+  - [x] 3.3 Add required direct rules tests for anonymous, wrong-UID and owner clients
     - Check index, root, parent, shallow, named record and named photo reads, both published and hidden. Check create, edit, stock, photo write, hide and restore permissions directly, not just whether buttons appear. A public index contains only live IDs; denied responses contain no private content.
     - Check malformed/extra fields, oversized photo, invalid marker, deletion and a publish with one invalid part. Assert the rejected multi-path write leaves **no** new bag, photo or marker. Also prove a valid owner publish succeeds.
     - _Requirements: 1.2, 1.3, 3.1, 3.2, 4.3, 4.4, 4.5, 5.1, 5.2, 7.5_
