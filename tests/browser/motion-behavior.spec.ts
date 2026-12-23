@@ -292,7 +292,14 @@ for (const mode of ['pointer', 'keyboard'] as const) {
           const box = await locator.boundingBox();
           if (!box) throw new Error(`${control.name} has no pointer box.`);
           if (control.type === 'file') {
-            const chooserPromise = page.waitForEvent('filechooser');
+            const chooserPromise = page.waitForEvent('filechooser', { timeout: 5000 });
+            // Confirm the pointer lands on the file input itself. This page round trip also lets
+            // the transition's first frame paint: a click in the same frame as transitionstart
+            // occasionally opened no chooser in headless Chrome. The click still has to fall
+            // inside the transition, which assertInteractionDuringTransition checks below.
+            const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 120) ?? 'nothing',
+              [box.x + box.width / 2, box.y + box.height / 2] as const);
+            expect(hit, `${control.name}: pointer target`).toMatch(/^<input[^>]*type="file"/);
             await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
             const chooser = await chooserPromise;
             await chooser.setFiles(sourcePath(extremeSlots[0]));

@@ -82,7 +82,7 @@ const liveChecks: Record<(typeof liveSettingNames)[number], { pattern: RegExp; o
   VITE_FIREBASE_APP_ID: { pattern: /^1:\d+:web:[0-9a-f]+$/, optional: true, hint: 'the registered web app’s ID' },
   VITE_FIREBASE_DATABASE_URL: {
     pattern: /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebaseio\.com|firebasedatabase\.app)$/,
-    hint: 'the exact https://<instance>.firebaseio.com or …firebasedatabase.app URL',
+    hint: 'the exact database URL shown in Realtime Database → Data',
   },
   VITE_OWNER_UID: { pattern: /^(?!practice-)[A-Za-z0-9]{20,128}$/, hint: 'the verified owner UID from Authentication → Users' },
 };
