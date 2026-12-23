@@ -4,14 +4,14 @@ import { bagPath, formatBagLink, parseBagPath } from './bag-link';
 import type { DataTarget } from './data-target';
 import { OwnerIntro } from './OwnerIntro';
 import { StockLabel } from './StockLabel';
+import { displayHandle, placeholderInstagramUsername } from './shop-config';
 
-const handle = '@sagawears';
 
 function BagPhoto({ photo }: Pick<ShellSlot, 'photo'>) {
   return <div className="photo-mat"><img src={photo.src} alt={photo.alt} /></div>;
 }
 
-function Gallery({ slots }: Pick<ShellInputs, 'slots'>) {
+function Gallery({ slots, handle }: Pick<ShellInputs, 'slots'> & { handle: string }) {
   return <section aria-labelledby="gallery-title">
     <div className="section-heading">
       <div>
@@ -45,7 +45,7 @@ function BackToGallery() {
   </nav>;
 }
 
-function BagDetail({ slot, catalogueOrigin }: { slot?: ShellSlot; catalogueOrigin: string }) {
+function BagDetail({ slot, catalogueOrigin, handle }: { slot?: ShellSlot; catalogueOrigin: string; handle: string }) {
   return <>
     <BackToGallery />
     {slot ? <article className="detail">
@@ -107,9 +107,12 @@ interface AppProps {
   catalogueOrigin: string;
   /** The resolved data target, or `null` when the owner area must stay not connected. */
   dataTarget?: DataTarget | null;
+  /** The configured shop username, shown as `@username`. */
+  instagramUsername?: string;
 }
 
-export function App({ pathname, inputs, catalogueOrigin, dataTarget = null }: AppProps) {
+export function App({ pathname, inputs, catalogueOrigin, dataTarget = null, instagramUsername = placeholderInstagramUsername }: AppProps) {
+  const handle = displayHandle(instagramUsername);
   useLayoutEffect(() => {
     let active = true;
     let finish: (() => void) | undefined;
@@ -132,14 +135,14 @@ export function App({ pathname, inputs, catalogueOrigin, dataTarget = null }: Ap
 
   let view;
   if (pathname === '/') {
-    view = <Gallery slots={inputs.slots} />;
+    view = <Gallery slots={inputs.slots} handle={handle} />;
   } else if (pathname === '/owner') {
     view = <Owner LocalOwnerForm={inputs.LocalOwnerForm} dataTarget={dataTarget} />;
   } else if (pathname.startsWith('/bag/')) {
     // One canonical ID segment names a bag. A malformed segment shares the same neutral
     // screen as an unknown or hidden bag, so a visited path discloses nothing.
     const id = parseBagPath(pathname);
-    view = <BagDetail slot={id === null ? undefined : inputs.slots.find(slot => slot.id === id)} catalogueOrigin={catalogueOrigin} />;
+    view = <BagDetail slot={id === null ? undefined : inputs.slots.find(slot => slot.id === id)} catalogueOrigin={catalogueOrigin} handle={handle} />;
   } else {
     view = <><div className="unavailable liquid-surface" data-motion-target="repeated"><h1>Page not found</h1></div><BackToGallery /></>;
   }

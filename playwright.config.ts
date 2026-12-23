@@ -18,13 +18,13 @@ export default defineConfig({
     {
       command: `npm run dev -- --port ${port(practiceOrigin)}`,
       url: practiceOrigin,
-      env: { VITE_CATALOGUE_ORIGIN: 'https://class-test.example.invalid' },
+      env: { VITE_CATALOGUE_ORIGIN: 'https://class-test.example.invalid', VITE_INSTAGRAM_USERNAME: 'yourbagshop' },
       reuseExistingServer: false,
     },
     {
       command: `npm run dev -- --port ${port(extremesOrigin)}`,
       url: extremesOrigin,
-      env: { VITE_CATALOGUE_ORIGIN: longCatalogueOrigin, PRACTICE_INPUTS: 'extremes' },
+      env: { VITE_CATALOGUE_ORIGIN: longCatalogueOrigin, VITE_INSTAGRAM_USERNAME: 'yourbagshop', PRACTICE_INPUTS: 'extremes' },
       reuseExistingServer: false,
     },
     {

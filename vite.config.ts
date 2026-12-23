@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 import { parseCatalogueOrigin } from './src/catalogue-origin';
+import { parseInstagramUsername } from './src/shop-config';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -21,13 +22,18 @@ function practiceModule(): string {
 }
 
 export default defineConfig(({ command, mode, isPreview }) => {
-  const origin = parseCatalogueOrigin(loadEnv(mode, root, 'VITE_').VITE_CATALOGUE_ORIGIN);
+  const env = loadEnv(mode, root, 'VITE_');
+  const origin = parseCatalogueOrigin(env.VITE_CATALOGUE_ORIGIN);
+  const instagramUsername = parseInstagramUsername(env.VITE_INSTAGRAM_USERNAME);
   // Select the module before bundling. Even a build with --mode development gets no fixtures.
   const inputs = command === 'serve' && !isPreview ? practiceModule() : 'src/no-inputs.ts';
   return {
     plugins: [react()],
     resolve: { alias: { '#shell-inputs': resolve(root, inputs) } },
-    define: { 'import.meta.env.VITE_CATALOGUE_ORIGIN': JSON.stringify(origin) },
+    define: {
+      'import.meta.env.VITE_CATALOGUE_ORIGIN': JSON.stringify(origin),
+      'import.meta.env.VITE_INSTAGRAM_USERNAME': JSON.stringify(instagramUsername),
+    },
     publicDir: false,
     // One cache per practice module, so two local servers can run side by side.
     cacheDir: `node_modules/.vite/${inputs.replace(/\W+/g, '-')}`,
