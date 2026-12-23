@@ -17,7 +17,8 @@
     "test:browser": "npm run build && playwright test",
     "test": "npm run test:unit && npm run test:browser",
     "lesson:make-seed": "firebase emulators:exec --config firebase.local.json --project demo-bag-showcase --only auth,database --export-on-exit=./lesson/seed \"node lesson/seed-source/make-seed.mjs\"",
-    "test:rehearsal": "firebase emulators:exec --config firebase.local.json --project demo-bag-showcase --only auth,database --import=./lesson/seed \"playwright test --config playwright.rehearsal.config.ts\""
+    "test:rehearsal": "firebase emulators:exec --config firebase.local.json --project demo-bag-showcase --only auth,database --import=./lesson/seed \"playwright test --config playwright.rehearsal.config.ts\"",
+    "lesson:access": "node lesson/access-check.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",
