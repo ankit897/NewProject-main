@@ -8,19 +8,38 @@
   --lime: #caf55b;
   --surface-solid: #fffdf8;
   --photo-mat: #f1eee8;
-  --glass: rgba(255, 253, 248, 0.9);
+  /* Liquid glass: see-through enough to show the colour field behind it, never over a photo. */
+  --glass: rgba(255, 253, 248, 0.6);
+  --glass-blur: blur(22px) saturate(160%);
   --glass-border: rgba(33, 27, 39, 0.22);
-  --glass-highlight: rgba(255, 255, 255, 0.78);
-  --glass-shadow: 0 12px 30px rgba(33, 27, 39, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-rim: rgba(255, 255, 255, 0.45);
+  --glass-shadow: 0 18px 40px rgba(33, 27, 39, 0.14);
+  /* The colour field behind the page: soft blobs at most 45 % over paper. Each pure tone is
+     listed in --backdrop-tones, so the contrast checks measure text over the strongest colour. */
+  --blob-lavender: rgba(201, 184, 245, 0.45);
+  --blob-peach: rgba(255, 181, 154, 0.45);
+  --blob-lime: rgba(202, 245, 91, 0.45);
+  --blob-sky: rgba(159, 211, 240, 0.45);
+  /* Each blob at its peak over paper, plus the two darkest overlaps. */
+  --backdrop-tones: rgb(228 219 241), rgb(253 217 200), rgb(229 246 172), rgb(210 231 239), rgb(229 202 220), rgb(206 210 242);
   color-scheme: light;
   color: var(--ink);
-  background: var(--paper);
   font: 100%/1.5 system-ui, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--paper); }
-body { min-inline-size: 0; min-block-size: 100vh; background: var(--paper); }
+/* The page's colour field. It sits on the root, behind every surface and opaque photo mat. */
+html {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(42rem 30rem at 8% 6%, var(--blob-lavender), transparent 70%),
+    radial-gradient(34rem 26rem at 96% 18%, var(--blob-peach), transparent 70%),
+    radial-gradient(38rem 28rem at 18% 72%, var(--blob-sky), transparent 70%),
+    radial-gradient(30rem 24rem at 88% 92%, var(--blob-lime), transparent 70%);
+  background-attachment: fixed;
+}
+body { min-inline-size: 0; min-block-size: 100vh; background: transparent; }
 body, h1, h2, p, ul, dl, dd { margin: 0; }
 button, input { font: inherit; }
 code { overflow-wrap: anywhere; white-space: normal; }
@@ -37,14 +56,14 @@ code { overflow-wrap: anywhere; white-space: normal; }
   color: var(--ink);
   background-color: var(--surface-solid);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 0 0 1px var(--glass-rim), var(--glass-shadow);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-surface {
     background-color: var(--glass);
-    -webkit-backdrop-filter: blur(14px) saturate(115%);
-    backdrop-filter: blur(14px) saturate(115%);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
   }
 }
 
@@ -55,7 +74,7 @@ code { overflow-wrap: anywhere; white-space: normal; }
   gap: 1rem;
   padding: clamp(.875rem, 3vw, 1.4rem);
   border-block-end: 2px solid var(--ink);
-  border-radius: .75rem;
+  border-radius: 1.25rem;
 }
 .brand, .section-kicker {
   font-size: .78rem;
@@ -126,7 +145,7 @@ h2 { font-size: 1.15rem; line-height: 1.25; }
   gap: .625rem;
   min-inline-size: 0;
   padding: .9rem 1rem;
-  border-radius: .625rem;
+  border-radius: 1rem;
 }
 .card h2 { overflow-wrap: anywhere; }
 .card:hover h2, .card:focus-visible h2 { text-decoration: underline; text-underline-offset: .16em; }
@@ -157,7 +176,7 @@ h2 { font-size: 1.15rem; line-height: 1.25; }
   padding: clamp(.45rem, 2vw, .75rem);
   background-color: var(--photo-mat);
   border: 1px solid var(--glass-border);
-  border-radius: .625rem;
+  border-radius: 1rem;
 }
 .photo-mat img {
   display: block;
@@ -177,7 +196,7 @@ h2 { font-size: 1.15rem; line-height: 1.25; }
   max-inline-size: 100%;
   margin-block-end: 1rem;
   padding: .25rem;
-  border-radius: .625rem;
+  border-radius: 1rem;
 }
 .back-link {
   display: inline-flex;
@@ -198,7 +217,7 @@ h2 { font-size: 1.15rem; line-height: 1.25; }
 .detail-heading, .visitor-actions, .owner-intro, .unavailable, .empty-state {
   min-inline-size: 0;
   padding: clamp(1rem, 4vw, 1.5rem);
-  border-radius: .75rem;
+  border-radius: 1.25rem;
 }
 .visitor-actions { display: grid; gap: .625rem; }
 .visitor-actions > p { color: var(--muted-ink); }
@@ -275,7 +294,7 @@ input::file-selector-button { min-inline-size: 44px; min-block-size: 44px; }
   max-inline-size: 32rem;
   margin-block-start: 1.25rem;
   padding: clamp(1rem, 4vw, 1.5rem);
-  border-radius: .75rem;
+  border-radius: 1.25rem;
 }
 .owner-form-heading { display: grid; gap: .5rem; }
 .owner-form label {
@@ -340,7 +359,7 @@ input::file-selector-button { min-inline-size: 44px; min-block-size: 44px; }
   max-inline-size: 42rem;
   margin-block-start: 1.25rem;
   padding: clamp(1rem, 4vw, 1.5rem);
-  border-radius: .75rem;
+  border-radius: 1.25rem;
 }
 .owner-group { display: grid; gap: .5rem; min-inline-size: 0; }
 .owner-group h3 { margin: 0; font-size: 1rem; line-height: 1.3; }

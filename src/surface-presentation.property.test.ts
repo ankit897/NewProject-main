@@ -37,7 +37,7 @@ it('resolves unsupported filtering to the existing opaque surface chrome', () =>
   const fallback = resolveSurfacePresentation({
     tokenPair: 'catalogue-text',
     interactionState: 'focus',
-    underlay: 'plum',
+    underlay: 'backdrop-lavender-over-peach',
     backdropFilterSupported: false,
   });
 
@@ -46,7 +46,7 @@ it('resolves unsupported filtering to the existing opaque surface chrome', () =>
   expect(fallback.surface.backdropFilter).toBeNull();
   expect(fallback.border).toEqual({
     border: '1px solid rgba(33, 27, 39, 0.22)',
-    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 12px 30px rgba(33, 27, 39, 0.12)',
+    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 18px 40px rgba(33, 27, 39, 0.14)',
   });
   expect(fallback.focus).toEqual({
     outline: '2px solid #513a92',

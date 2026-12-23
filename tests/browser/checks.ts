@@ -173,13 +173,22 @@ export async function measureScreen(page: Page): Promise<ScreenMeasurement> {
       const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
       return Math.round(((high + 0.05) / (low + 0.05)) * 100) / 100;
     };
-    const backdrop = (node: Element): Colour => {
+    // The page's colour field sits on the root as gradients, which background-color cannot
+    // describe. The stylesheet lists each tone it can reach in --backdrop-tones; text whose
+    // backdrop shows through to the root is measured over the root colour and every tone.
+    const rootTones: Colour[] = getComputedStyle(document.documentElement).getPropertyValue('--backdrop-tones')
+      .split(/\)\s*,/).map(part => part.trim()).filter(Boolean).map(part => parse(part.endsWith(')') ? part : `${part})`));
+    const backdrops = (node: Element): Colour[] => {
       let colour: Colour = [0, 0, 0, 0];
       for (let at: Element | null = node; at; at = at.parentElement) {
+        if (at === document.documentElement) {
+          const root = parse(getComputedStyle(at).backgroundColor);
+          return [root, ...rootTones].map(base => over(over(colour, base), [255, 255, 255, 1]));
+        }
         colour = over(colour, parse(getComputedStyle(at).backgroundColor));
-        if (colour[3] >= 1) return colour;
+        if (colour[3] >= 1) return [colour];
       }
-      return over(colour, [255, 255, 255, 1]);
+      return [over(colour, [255, 255, 255, 1])];
     };
     const show = (colour: Colour): string => `rgb(${colour.slice(0, 3).map(Math.round).join(' ')})`;
     const round = (value: number, places = 1): number => {
@@ -220,9 +229,14 @@ export async function measureScreen(page: Page): Promise<ScreenMeasurement> {
     const contrastSamples: ContrastSample[] = [];
     const sampleContrast = (node: Element, pseudo: string | null, text: string): void => {
       const style = getComputedStyle(node, pseudo);
-      // A pseudo-element paints its own background over whatever is behind its host.
-      const background = pseudo ? over(parse(style.backgroundColor), backdrop(node)) : backdrop(node);
-      const foreground = over(parse(style.color), background);
+      // A pseudo-element paints its own background over whatever is behind its host. Of the
+      // possible backdrops, keep the one that gives the lowest contrast.
+      const candidates = backdrops(node).map(base => {
+        const background = pseudo ? over(parse(style.backgroundColor), base) : base;
+        const foreground = over(parse(style.color), background);
+        return { background, foreground, ratio: contrast(foreground, background) };
+      }).sort((a, b) => a.ratio - b.ratio);
+      const { background, foreground } = candidates[0]!;
       contrastSamples.push({
         where: describe(node) + (pseudo ?? ''),
         text: text.length > 48 ? `${text.slice(0, 48)}…` : text,
@@ -374,7 +388,9 @@ export async function measurePhoto(photo: Locator): Promise<PhotoRender> {
         ['maskImage', parent.maskImage, 'none'],
       ];
       for (const [property, value, expected] of identity) {
-        if (value !== expected) effects.push({ where: describe(at), property, value });
+        // A layered background (the page's colour field) reports one blend mode per layer.
+        const values = property === 'backgroundBlendMode' ? value.split(/,\s*/) : [value];
+        if (values.some(part => part !== expected)) effects.push({ where: describe(at), property, value });
       }
       for (const pseudo of ['::before', '::after']) {
         const generated = getComputedStyle(at, pseudo);

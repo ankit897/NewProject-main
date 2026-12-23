@@ -53,8 +53,8 @@ async function assertSurfaceMode(page: Page, mode: 'glass' | 'solid'): Promise<b
   if (mode === 'glass') {
     expect(result.supported, 'the primary browser reports backdrop-filter support').toBe(true);
     for (const surface of result.surfaces) {
-      expect(surface.background).toBe('rgba(255, 253, 248, 0.9)');
-      expect(surface.backdrop).toContain('blur(14px)');
+      expect(surface.background).toBe('rgba(255, 253, 248, 0.6)');
+      expect(surface.backdrop).toContain('blur(22px)');
     }
   } else {
     for (const surface of result.surfaces) {

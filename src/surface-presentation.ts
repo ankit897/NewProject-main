@@ -18,7 +18,7 @@ const tokens = {
   acidLime: colour(202, 245, 91),
   surfaceSolid: colour(255, 253, 248),
   photoMat: colour(241, 238, 232),
-  glass: colour(255, 253, 248, 0.9),
+  glass: colour(255, 253, 248, 0.6),
   white: colour(255, 255, 255),
   disabledSurface: colour(226, 221, 213),
 } as const;
@@ -46,15 +46,36 @@ export const surfaceInteractionStates = [
 
 export type SurfaceInteractionState = (typeof surfaceInteractionStates)[number];
 
-export const surfaceUnderlays = ['paper', 'photo-mat', 'acid-lime', 'plum'] as const;
+/**
+ * What can sit behind a glass surface: the paper, a photo mat beside it, an acid-lime accent,
+ * and the page's colour field (`--backdrop-tones` in styles.css): each soft blob at its peak
+ * over paper and the two darkest overlaps. Solid plum is a control and status colour only;
+ * no glass surface is placed over it.
+ */
+export const surfaceUnderlays = [
+  'paper',
+  'photo-mat',
+  'acid-lime',
+  'backdrop-lavender',
+  'backdrop-peach',
+  'backdrop-lime',
+  'backdrop-sky',
+  'backdrop-lavender-over-peach',
+  'backdrop-lavender-over-sky',
+] as const;
 
 export type SurfaceUnderlay = (typeof surfaceUnderlays)[number];
 
-const underlayColours: Record<SurfaceUnderlay, RgbaColour> = {
+export const underlayColours: Readonly<Record<SurfaceUnderlay, RgbaColour>> = {
   paper: tokens.paper,
   'photo-mat': tokens.photoMat,
   'acid-lime': tokens.acidLime,
-  plum: tokens.plum,
+  'backdrop-lavender': colour(228, 219, 241),
+  'backdrop-peach': colour(253, 217, 200),
+  'backdrop-lime': colour(229, 246, 172),
+  'backdrop-sky': colour(210, 231, 239),
+  'backdrop-lavender-over-peach': colour(229, 202, 220),
+  'backdrop-lavender-over-sky': colour(206, 210, 242),
 };
 
 export interface SurfaceResolutionRequest {
@@ -80,7 +101,7 @@ export interface ResolvedSurfacePresentation {
     readonly kind: 'liquid-glass' | 'solid-fallback';
     readonly layer: RgbaColour;
     readonly background: RgbaColour;
-    readonly backdropFilter: 'blur(14px) saturate(115%)' | null;
+    readonly backdropFilter: 'blur(22px) saturate(160%)' | null;
   };
   readonly content: {
     readonly foreground: RgbaColour;
@@ -92,7 +113,7 @@ export interface ResolvedSurfacePresentation {
 
 const borderTreatment: SurfaceBorderTreatment = Object.freeze({
   border: '1px solid rgba(33, 27, 39, 0.22)',
-  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 12px 30px rgba(33, 27, 39, 0.12)',
+  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 18px 40px rgba(33, 27, 39, 0.14)',
 });
 
 const focusTreatment: SurfaceFocusTreatment = Object.freeze({
@@ -171,7 +192,7 @@ export function resolveSurfacePresentation(request: SurfaceResolutionRequest): R
       kind: request.backdropFilterSupported ? 'liquid-glass' : 'solid-fallback',
       layer: surfaceLayer,
       background: surfaceBackground,
-      backdropFilter: request.backdropFilterSupported ? 'blur(14px) saturate(115%)' : null,
+      backdropFilter: request.backdropFilterSupported ? 'blur(22px) saturate(160%)' : null,
     }),
     content: Object.freeze({
       foreground: contentLayers.foreground,
