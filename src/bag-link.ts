@@ -37,9 +37,12 @@ export function bagPath(id: string): string {
   return bagRoutePrefix + id;
 }
 
-/** The full Bag Link to display, copy and share. */
+/**
+ * The full Bag Link to display, copy and share. The build has already checked the origin;
+ * the rehearsal preview origin is accepted here because only a rehearsal build can carry it.
+ */
 export function formatBagLink(catalogueOrigin: string, id: string): string {
-  return parseCatalogueOrigin(catalogueOrigin) + bagPath(id);
+  return parseCatalogueOrigin(catalogueOrigin, { rehearsal: true }) + bagPath(id);
 }
 
 /**

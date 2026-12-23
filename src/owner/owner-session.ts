@@ -84,20 +84,29 @@ function signInProblem(error: unknown): string {
 /** Opens the owner's session against `target`. Every connection is set before first use. */
 export function openOwnerSession(target: DataTarget, options: OwnerSessionOptions = {}): OwnerSession {
   const app = initializeApp(
-    { apiKey: target.apiKey, projectId: target.projectId, databaseURL: databaseSdkUrl(target) },
+    target.kind === 'live'
+      ? {
+        apiKey: target.apiKey,
+        authDomain: target.authDomain,
+        projectId: target.projectId,
+        databaseURL: databaseSdkUrl(target),
+        ...(target.appId ? { appId: target.appId } : {}),
+      }
+      : { apiKey: target.apiKey, projectId: target.projectId, databaseURL: databaseSdkUrl(target) },
     options.appName ?? ownerAppName,
   );
 
   // Email/password only, so no popup or redirect resolver is loaded. The SDK keeps the
   // session on this device until sign-out or until the account can no longer refresh.
   const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
-  // The page shows its own local-emulator note; the SDK's fixed banner would cover controls.
-  connectAuthEmulator(auth, target.authEmulatorUrl, { disableWarnings: true });
-
-  // The SDK URL already names the loopback host and the rules-covered namespace; the
-  // emulator call marks it as an emulator connection before the first operation.
   const database = getDatabase(app);
-  connectDatabaseEmulator(database, target.database.host, target.database.port);
+  if (target.kind === 'emulator') {
+    // The page shows its own local-emulator note; the SDK's fixed banner would cover controls.
+    connectAuthEmulator(auth, target.authEmulatorUrl, { disableWarnings: true });
+    // The SDK URL already names the loopback host and the rules-covered namespace; the
+    // emulator call marks it as an emulator connection before the first operation.
+    connectDatabaseEmulator(database, target.database.host, target.database.port);
+  }
 
   const repository = createOwnerRepository(target, auth, database, options);
 

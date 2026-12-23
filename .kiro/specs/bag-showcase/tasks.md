@@ -145,11 +145,11 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
   - [x] 8.2 Compose an automated local handoff rehearsal from the earlier exercises
     - In a fresh emulator state, open the proposed bio route signed out, sign in as the practice owner, publish a synthetic bag, edit, copy/paste, check the profile destination, change stock both ways, hide and restore. Verify the saved link/photo/status from a separate visitor session, then hide the **emulator** bag. Keep the expected results alongside the scenario. No DM, cloud login, release or bio edit belongs in the test.
     - _Requirements: 1.1, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 7.5, 7.6, 8.2, 8.10_
-  - [ ] 8.3 Supply the importable practice kit (Part A1–A2)
+  - [x] 8.3 Supply the importable practice kit (Part A1–A2)
     - Add loopback-only `firebase.local.json` for `demo-bag-showcase`: Auth at `127.0.0.1:9099`, Realtime Database at `127.0.0.1:9000`, using the reviewed practice rules. Supply `lesson/seed/` in emulator import format, with practice-only identities and one published **Practice crescent**, **Available**, with a synthetic JPEG and stable UUID. Keep the seed outside `public/` and `dist/`.
     - **Check locally:** A fresh import exposes that one complete bag in the seed’s namespace; it needs no cloud login, customer data or shop photo.
     - _Requirements: 7.9, 8.5, 8.6, 8.10_
-  - [ ] 8.4 Separate rehearsal settings from release settings (Part A1 and B4)
+  - [x] 8.4 Separate rehearsal settings from release settings (Part A1 and B4)
     - Supply Vite `build` and `preview` scripts in `package.json`. In `.env.rehearsal` set `VITE_DATA_TARGET=emulator`, project `demo-bag-showcase` and `VITE_CATALOGUE_ORIGIN=http://127.0.0.1:4173`. Wire Auth, owner SDK writes **and anonymous REST reads** to the kit’s loopback endpoints and matching database namespace. Allow this HTTP origin only in rehearsal.
     - Supply a `.env.production` template for the learner to fill later: `VITE_DATA_TARGET=live`, emulators off, the confirmed project’s public web-app settings, exact database URL and canonical HTTPS Hosting origin. No passwords, tokens or private keys. **Check locally:** missing, placeholder or mixed targets fail before a request; rehearsal cannot fall back to a live service. Neither script publishes anything.
     - _Requirements: 7.7, 8.5, 8.6, 8.7, 8.10_

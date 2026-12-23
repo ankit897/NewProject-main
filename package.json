@@ -3,7 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "dev:emulator": "vite --mode emulator",
@@ -11,16 +13,20 @@
     "preview": "vite preview",
     "emulators": "firebase emulators:start --config firebase.local.json --project demo-bag-showcase --only auth,database",
     "test:unit": "vitest run",
-    "test:emulator": "firebase emulators:exec --config firebase.local.json --project demo-bag-showcase --only auth,database \"vitest run --config vitest.emulator.config.ts && playwright test --config playwright.emulator.config.ts\"",
+    "test:emulator": "firebase emulators:exec --config firebase.local.json --project demo-bag-showcase --only auth,database \"vitest run --config vitest.emulator.config.ts && playwright test --config playwright.emulator.config.ts\" && npm run test:rehearsal",
     "test:browser": "npm run build && playwright test",
-    "test": "npm run test:unit && npm run test:browser"
+    "test": "npm run test:unit && npm run test:browser",
+    "lesson:make-seed": "firebase emulators:exec --config firebase.local.json --project demo-bag-showcase --only auth,database --export-on-exit=./lesson/seed \"node lesson/seed-source/make-seed.mjs\"",
+    "test:rehearsal": "firebase emulators:exec --config firebase.local.json --project demo-bag-showcase --only auth,database --import=./lesson/seed \"playwright test --config playwright.rehearsal.config.ts\""
   },
   "dependencies": {
     "firebase": "^13.5.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
-  "overrides": { "vite": "$vite" },
+  "overrides": {
+    "vite": "$vite"
+  },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
     "@testing-library/dom": "^10.4.1",

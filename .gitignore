@@ -7,3 +7,4 @@ playwright-report/
 practice/photos/
 firebase-debug.log*
 database-debug.log*
+dist-rehearsal/

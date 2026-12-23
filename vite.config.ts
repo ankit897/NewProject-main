@@ -2,8 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
-import { parseCatalogueOrigin } from './src/catalogue-origin';
-import { parseInstagramUsername } from './src/shop-config';
+import { checkBuildSettings } from './src/build-settings';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -22,9 +21,8 @@ function practiceModule(): string {
 }
 
 export default defineConfig(({ command, mode, isPreview }) => {
-  const env = loadEnv(mode, root, 'VITE_');
-  const origin = parseCatalogueOrigin(env.VITE_CATALOGUE_ORIGIN);
-  const instagramUsername = parseInstagramUsername(env.VITE_INSTAGRAM_USERNAME);
+  // Missing, placeholder or mixed targets stop here, before anything is bundled or served.
+  const { catalogueOrigin: origin, instagramUsername } = checkBuildSettings(mode, loadEnv(mode, root, 'VITE_'));
   // Select the module before bundling. Even a build with --mode development gets no fixtures.
   const inputs = command === 'serve' && !isPreview ? practiceModule() : 'src/no-inputs.ts';
   return {
