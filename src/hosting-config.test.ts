@@ -1,17 +1,29 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 interface HostingHeader { source: string; headers: { key: string; value: string }[] }
 const hosting = JSON.parse(readFileSync('firebase.json', 'utf8')).hosting as {
+  target: string;
   public: string;
+  predeploy?: unknown;
+  postdeploy?: unknown;
   rewrites: { source: string; destination: string }[];
   headers: HostingHeader[];
 };
 const cacheControl = (source: string) =>
   hosting.headers.find(rule => rule.source === source)?.headers.find(header => header.key === 'Cache-Control')?.value;
 
-it('serves the checked dist folder and sends direct Bag Links and the owner page to the app shell', () => {
+it('names the classic Hosting target, serves the checked dist folder and binds no real site', () => {
+  expect(hosting.target).toBe('catalogue');
   expect(hosting.public).toBe('dist');
+  expect(hosting.rewrites).toEqual([{ source: '**', destination: '/index.html' }]);
+  // No hook may rebuild or change dist/, and the kit binds no site: .firebaserc is the learner's step.
+  expect(hosting.predeploy).toBeUndefined();
+  expect(hosting.postdeploy).toBeUndefined();
+  expect(existsSync('.firebaserc')).toBe(false);
+});
+
+it('serves the checked dist folder and sends direct Bag Links and the owner page to the app shell', () => {
   const destinations = new Map(hosting.rewrites.map(rewrite => [rewrite.source, rewrite.destination]));
   expect(['/bag/**', '/owner', '**'].some(source => destinations.get(source) === '/index.html')).toBe(true);
   for (const source of ['/bag/**', '/owner']) {

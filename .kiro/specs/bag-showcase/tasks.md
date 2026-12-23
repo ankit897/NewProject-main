@@ -135,7 +135,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 2.1, 3.2, 4.4, 6.5, 7.5, 8.2_
 
-- [ ] 8. Class 6: Teach the path from a checked Vite build to two public links
+- [x] 8. Class 6: Teach the path from a checked Vite build to two public links
   - **Local pass:** The budget example still says **BLOCKED** without launch evidence. The learner can follow Part A of `lesson/class-6.md` without a cloud account, see the seeded bag from `dist/` and reopen its link directly. They can finish the written lesson with every unperformed live step marked **PENDING** and its reason recorded.
   - **Boundary for every task, including “run all”:** Build the kit and write the numbered learner instructions from the [Class 6 walkthrough, Parts A and B](./design.md#class-6-walkthrough-from-a-local-build-to-two-public-links). For each step give the command or console path, what the learner should see and when to stop. Put live commands in lesson text only; no task, test, CI job or build hook may invoke a live check, change an account, publish rules, deploy or edit the bio. Only the learner can record a live result after separate, explicit owner permission for that action on that target.
   - [x] 8.1 Turn the design’s budget into a local TypeScript test fixture
@@ -153,19 +153,19 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Supply Vite `build` and `preview` scripts in `package.json`. In `.env.rehearsal` set `VITE_DATA_TARGET=emulator`, project `demo-bag-showcase` and `VITE_CATALOGUE_ORIGIN=http://127.0.0.1:4173`. Wire Auth, owner SDK writes **and anonymous REST reads** to the kit’s loopback endpoints and matching database namespace. Allow this HTTP origin only in rehearsal.
     - Supply a `.env.production` template for the learner to fill later: `VITE_DATA_TARGET=live`, emulators off, the confirmed project’s public web-app settings, exact database URL and canonical HTTPS Hosting origin. No passwords, tokens or private keys. **Check locally:** missing, placeholder or mixed targets fail before a request; rehearsal cannot fall back to a live service. Neither script publishes anything.
     - _Requirements: 7.7, 8.5, 8.6, 8.7, 8.10_
-  - [ ] 8.5 Write the two-terminal local exercise in `lesson/class-6.md` (Part A)
+  - [x] 8.5 Write the two-terminal local exercise in `lesson/class-6.md` (Part A)
     - List prerequisites: Classes 1–5 app, installed Node/npm dependencies, Firebase CLI, compatible Java and downloaded Auth/Database emulators. Start in the folder containing `package.json`. Number these learner actions, pairing each with its result:
     - **Load:** Check `.env.rehearsal` against 8.4. In terminal 1 manually run `firebase emulators:start --config firebase.local.json --project demo-bag-showcase --only auth,database --import=./lesson/seed`. Expect both emulators ready on the listed loopback ports; leave this terminal open.
     - **Build:** In terminal 2 run `npm run build -- --mode rehearsal`. Expect success and a fresh `dist/index.html` with compiled files in `dist/assets/`. **Preview:** Run `npm run preview -- --mode rehearsal --host 127.0.0.1 --port 4173 --strictPort`. This serves `dist/`; the dev server does not check that folder.
     - **See it:** Open `http://127.0.0.1:4173`, check the seed JPEG, **Practice crescent** and **Available**, then copy its Bag Link, paste it in a new tab and refresh. Expect the same bag and Network reads at `127.0.0.1:9000` in the seed’s namespace. Stop both terminals with Ctrl+C. Stop on any mismatch. Never deploy this build. Record **local pass** only if observed; read Part B without executing it when a gate or permission is missing.
     - _Requirements: 8.2, 8.5, 8.6, 8.10_
-  - [ ] 8.6 Add the read-only target and permission card to the lesson (Part B1)
+  - [x] 8.6 Add the read-only target and permission card to the lesson (Part B1)
     - Start Part B with blank fields for **named action, exact target, owner permission, expected result, observed result and status**. The learner first needs permission to inspect the owner’s named targets. Before **any live change**, match the owner’s intended values to these screens:
     - Console avatar and `firebase login:list` → active `<ACCOUNT>`; Project settings → General → literal `<PROJECT_ID>` and registered web app. Realtime Database → instance selector → Data and Rules → `<INSTANCE_ID>`, full `<DB_URL>`, an **empty first-launch database in locked mode** (`.read` and `.write` false, no child grants).
     - Hosting → intended **classic Hosting** site → `<SITE_ID>` and `https://<SITE_ID>.web.app` (site ID can differ from project ID). Authentication → Users → `<OWNER_UID>` and distinct, already authorized `<OTHER_UID>`, not email addresses. Reserve an unused UUID `<PRACTICE_ID>` for the synthetic bag.
     - **Proceed only if** the whole card matches and the [zero-cost release gate](./design.md#free-business-launch-evidence-and-decision) passes, including Spark, no linked billing, business use, capacity and cutoff evidence. Require new, explicit permission for **each** following action on its named target. On missing evidence/permission, a mismatch, an open/shared database or a billing prompt: stop, leave unperformed steps **PENDING**, and use Part A. Never switch accounts, provision a substitute or clear a database to make it match.
     - _Requirements: 7.1, 7.4, 7.7, 7.8, 8.5, 8.7, 8.10_
-  - [ ] 8.7 Write the rules-only publication step (Part B2)
+  - [x] 8.7 Write the rules-only publication step (Part B2)
     - With separate owner permission for **rules only** on `<PROJECT_ID>/<INSTANCE_ID>`, the learner pins the verified `<OWNER_UID>` as sole writer in a release copy of the reviewed `database.rules.json`. In that project → Realtime Database → instance showing `<DB_URL>` → Rules, paste the reviewed rules and select **Publish**. Do not publish demo rules or grant all signed-in users access.
     - **Expect:** reopening Rules on that same instance shows the intended UID and only the designed public reads. A mismatch stops the lesson. This check does not yet prove who can write; no real bag or photo belongs in the database.
     - _Requirements: 3.1, 7.7, 7.8, 7.9, 8.5_
@@ -174,7 +174,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Use separate client sessions for the existing practice identities and sign in privately. Before **each write**, display the actual project/URL/ID, actual session UID (or “signed out”) and proposed change; require a match to the card and confirmation of separate permission for this write. Show the server result and a fresh read, without logging credentials. No Admin SDK, database secret, console write, CLI account switch or user provisioning.
     - **Check locally:** the helper exercises the rows on emulators; missing targets, unexpected sessions or absent confirmation cannot trigger a live write. Local output is labeled rehearsal only.
     - _Requirements: 3.1, 7.7, 7.8, 7.9, 8.5, 8.10_
-  - [ ] 8.9 Write the confirmed-database access exercise and its stop rule (Part B3)
+  - [x] 8.9 Write the confirmed-database access exercise and its stop rule (Part B3)
     - After B1–B2, show the learner this manual invocation: `npm run lesson:access -- --live --project "<PROJECT_ID>" --database "<DB_URL>" --id "<PRACTICE_ID>"`. Use only the approved synthetic JPEG and **Practice crescent**. Give each row its own permission and result field at this exact target:
     - **Owner UID:** publish the synthetic name/photo → server accepts; fresh read shows **Available**.
     - **Signed out:** set stock to **Sold out** → `PERMISSION_DENIED`; fresh read still shows **Available**.
@@ -182,23 +182,23 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - **Owner UID:** make that same stock write → server accepts; fresh read shows **Sold out**.
     - Stop on a failed sign-in, timeout or unexpected allow, denial or value. Require all four observed results on the **confirmed database before any real catalogue content, including photos**. Emulator tests, UI controls and admin access cannot pass this gate. Even a live pass does not authorize real uploads; the lesson uses synthetic data throughout.
     - _Requirements: 3.1, 7.5, 7.7, 7.8, 7.9, 8.5, 8.7, 8.10_
-  - [ ] 8.10 Write the final-build preview exercise (Part B4)
+  - [x] 8.10 Write the final-build preview exercise (Part B4)
     - With permission to **read the practice bag on `<DB_URL>`**, have the learner fill `.env.production` from the matched card: `VITE_DATA_TARGET=live`, confirmed public web-app settings, exact `<DB_URL>` and `VITE_CATALOGUE_ORIGIN=https://<SITE_ID>.web.app`. Run `npm run build -- --mode production`. Expect a **fresh** `dist/index.html` and compiled `dist/assets/`, without the seed, lesson tools, secrets or bag data.
     - Manually run `npm run preview -- --mode production --host 127.0.0.1 --port 4173 --strictPort`. In the loopback preview, expect a Network read from **that database**, the practice JPEG, **Practice crescent**, **Sold out**, and **Copy link** equal to `https://<SITE_ID>.web.app/bag/<PRACTICE_ID>`. A loopback link or emulator read fails. Stop preview with Ctrl+C. Vite fixes settings at build time: if anything changes, rebuild and repeat the checks. Keep this checked `dist/` unchanged for Hosting. Preview is not proof of a public URL.
     - _Requirements: 7.7, 7.8, 8.5, 8.6, 8.7_
-  - [ ] 8.11 Prepare classic Hosting config and write the site-binding check (Part B5)
+  - [x] 8.11 Prepare classic Hosting config and write the site-binding check (Part B5)
     - In the local `firebase.json`, keep the privacy headers and configure classic `hosting` with `"target":"catalogue"`, `"public":"dist"` and `"rewrites":[{"source":"**","destination":"/index.html"}]` so direct Bag Links reach the app. Do not bind a real site in the kit or add a hook that changes `dist/`.
     - In the lesson, have the learner inspect `.firebaserc` → `targets` → `<PROJECT_ID>` → `hosting` → `catalogue`. **Only if unbound**, with permission for this project/site binding, manually run `firebase target:apply hosting catalogue "<SITE_ID>" --project "<PROJECT_ID>"`. Reopen the mapping: expect **only** the verified `<SITE_ID>`. Stop on another mapping or a rebuild hook; do not use a default project alias, assume the site ID or overwrite a mismatch.
     - _Requirements: 1.3, 7.7, 7.8, 8.5, 8.7_
-  - [ ] 8.12 Write the Hosting-only release and URL receipt (Part B5)
+  - [x] 8.12 Write the Hosting-only release and URL receipt (Part B5)
     - Give the learner this command **only for a separately authorized release to `<PROJECT_ID>/<SITE_ID>`**, after the zero-cost gate, access matrix, final `dist/` preview and site binding pass: `firebase deploy --only hosting:catalogue --project "<PROJECT_ID>"`. Publish exactly the checked folder; do not rebuild or release rules, Functions or another site with it.
     - **Expect:** success for the named classic Hosting site. Copy the actual **Hosting URL** from the CLI output or Firebase Console → Hosting → that site’s domains. Compare it with the build’s canonical HTTPS origin; stop if they differ. A predicted `web.app` address is not a receipt. Leave the field **PENDING** if no release occurred.
     - _Requirements: 7.4, 7.7, 7.8, 7.9, 8.5, 8.7, 8.10_
-  - [ ] 8.13 Add two signed-out phone checks for the actual public links (Part B6)
+  - [x] 8.13 Add two signed-out phone checks for the actual public links (Part B6)
     - With permission to visit the named site and practice bag, paste the **issued Hosting URL** into a fresh, signed-out phone browser. Expect the Gallery without login. Open **Practice crescent** and tap **Copy link**. No bio edit is needed to visit either address.
     - Paste that **full Bag Link** directly into a fresh signed-out browser session on the second phone and refresh. Expect the same verified HTTPS domain, `/bag/<PRACTICE_ID>`, the matching synthetic JPEG, **Practice crescent** and **Sold out**. A 404, login prompt, wrong bag or Gallery instead of detail fails. Record both exact URLs and what appeared only after observing each; a localhost address, placeholder or test report cannot pass.
     - _Requirements: 1.1, 1.3, 7.5, 7.8, 8.5, 8.8, 8.10_
-  - [ ] 8.14 End the lesson with the owner’s teach-back and link handoff (Part B7)
+  - [x] 8.14 End the lesson with the owner’s teach-back and link handoff (Part B7)
     - With separate permission to hand the verified links to the named owner, have the **owner** use Part A’s emulator to publish a synthetic photo + name in one tap, edit it, change stock both ways, hide and restore. Expect the original Bag Link to return the edited bag with its saved stock. The owner points out Hosting Usage and Realtime Database Usage in the inspection record, explains weekly and pre-promotion checks, and says what to do at 70% of any allowance or a forecast overrun: pause promotion/new uploads and review photo sizes. Hiding does not free storage or undo transfer.
     - Hand the owner the **exact phone-verified Gallery URL and published practice Bag Link**, the private `/owner` bookmark and the operating checklist in Notes. Leave the live practice bag published so the owner can open it. Any later live Hide or bio edit needs separate permission and is not a lesson task. A local teach-back can be rehearsed without live access; the live handoff stays **PENDING** until the two verified links are actually delivered.
     - _Requirements: 4.2, 7.5, 7.6, 7.8, 8.5, 8.8, 8.9, 8.10_

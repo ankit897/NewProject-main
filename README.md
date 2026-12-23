@@ -157,3 +157,18 @@ With a data target (`npm run dev:emulator`), `/` and `/bag/{id}` read the catalo
 `firebase.json` is the local Hosting configuration only (nothing is deployed): `dist/` as the public folder, `/bag/**` and `/owner` rewritten to `index.html`, `Cache-Control: no-store` on every HTML route and a long cache only on fingerprinted `/assets/**`. The title and description are shop-only on every route. Hosting headers do not control the database origin's caching; Class 6 observes that separately.
 
 Tests: `src/public-reader.test.ts`, Properties 4 and 6 (`share-link.property.test.tsx`, `stale-read.property.test.tsx`), `src/hosting-config.test.ts` and `tests/browser/release-privacy.spec.ts` run with `npm test`. `npm run test:emulator` adds `tests/emulator/public-views.test.tsx` and, in Chrome, `public-privacy.spec.ts` (hidden versus unknown on refresh, Back/Forward, return from a local Instagram stand-in, a second browser, raw responses and initial HTML, then Restore and the database offline) and `connected-screens.spec.ts` (both sharing actions and the Class 1 phone checks on every connected visitor and owner state).
+
+## Class 6 · From a checked build to two public links
+
+Follow `lesson/class-6.md`. **Part A** is a local rehearsal: import `lesson/seed/` into the emulators, `npm run build -- --mode rehearsal`, `npm run preview -- --mode rehearsal …`, and open the seeded **Practice crescent** from `dist/`. **Part B** is the live path written as text only; every live step is **PENDING** until the owner gives separate permission and you record what you observed. Launch status is **BLOCKED** (`lesson/budget.ts`).
+
+| File | Purpose |
+| --- | --- |
+| `lesson/budget.ts` | The design's sample month against every Spark meter, with what happens at each limit. Stays **BLOCKED** without launch evidence. |
+| `lesson/seed/`, `lesson/seed-source/` | Emulator import with one synthetic bag and two practice identities; `npm run lesson:make-seed` rebuilds it. |
+| `.env.rehearsal` | `VITE_DATA_TARGET=emulator`, project `demo-bag-showcase`, origin `http://127.0.0.1:4173`. |
+| `.env.production` | Template, all lines commented out. A missing, placeholder or mixed value stops the build (`src/build-settings.ts`). |
+| `lesson/access-check.mjs` | `npm run lesson:access`: the four-row access check, rehearsal on the emulators by default; live mode only for a person at a terminal with `--live` and every target named. |
+| `firebase.json` | Classic Hosting target `catalogue`, `public: dist`, `**` → `/index.html`, `no-store` HTML. No site is bound. |
+
+`npm run test:emulator` ends with `npm run test:rehearsal`, which imports the seed and repeats Part A against a rehearsal build in `dist-rehearsal/`.
