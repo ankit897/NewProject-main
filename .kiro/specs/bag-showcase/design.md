@@ -114,6 +114,16 @@ Start the database in locked mode. Pin the one pre-verified Firebase Auth **UID*
 | **Hide** / **Restore** | Remove / set the marker only. No rebuild, deletion of content or second Publish. | Old link is unavailable / live again, with the saved stock and photo. |
 
 Use field-specific updates so an edit from one tab cannot accidentally undo a hide from another. For two edits to the same field, the last confirmed write wins. On an ambiguous acknowledgment, re-read the owner record and marker before retrying; do not create another ID or replay a whole stale form.
+### Festival campaign (Requirement 8.12)
+
+| Location | Shape and authority |
+| --- | --- |
+| `/campaign/details` | `title` (trimmed, 1–60), optional `message` (trimmed, 1–140). No price amounts; the owner is reminded to keep prices off the poster. |
+| `/campaign/poster` | One prepared display JPEG, the same shape and limits as `/photos/{id}`. |
+| `/campaign/live` | Exactly `true` while the poster is on the Gallery; absent when taken down or never saved. |
+
+Details and poster are publicly readable only while `live` is `true`; the owner can always read them. Only the pinned UID writes. **Publish campaign** writes all three paths in one update; **Edit campaign** changes only the supplied fields; **Take down** / **Show on gallery** move only the marker, so nothing is deleted. On the Gallery the poster sits on its own opaque mat at its source ratio with the title and message on a separate glass caption; a taken-down campaign leaves the page and raw responses exactly as if none had been saved. A campaign read failure never blocks the Gallery. The poster adds one stored image and one read per visit to the budget.
+
 ## Correctness Properties
 
 *A property is a behavior that must hold across all valid executions. These properties connect the requirements to automated checks; browser examples still cover visual composition and interaction details that are not meaningful randomized inputs.*

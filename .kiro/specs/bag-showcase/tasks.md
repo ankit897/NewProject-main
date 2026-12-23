@@ -216,6 +216,14 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 7.4, 7.5, 8.2, 8.3, 8.4_
 
+- [x] 11. Festival campaign poster (Requirement 8.12, added at the owner's request)
+  - [x] 11.1 Model `/campaign/details` (trimmed title 1–60, optional message 1–140, no price amounts), `/campaign/poster` (one prepared display JPEG) and `/campaign/live` (`true` or absent), with rules that make details and poster public only while live, owner-only writes, a marker only with complete details and poster, and no deletion
+    - _Requirements: 3.1, 4.3, 5.1, 5.2, 8.12_
+  - [x] 11.2 Show a live campaign at the top of the Gallery (poster on its own opaque mat, words on glass) and let the owner publish it with one tap, edit it, take it down and show it again from `/owner`
+    - _Requirements: 3.2, 3.3, 6.2, 6.8, 8.12_
+  - [x] 11.3 Add rules, form-to-emulator, privacy and phone accessibility checks; count the poster in the budget fixture
+    - _Requirements: 4.3, 4.4, 6.4, 6.5, 6.6, 7.3, 8.12_
+
 ## Notes
 
 - Properties 1–9 are each a **required** separate TypeScript `fast-check` test file: tasks 2.3–2.5, 5.3 and 6.4–6.5 preserve Properties 1–6, while tasks 1.5–1.7 cover the revised surface and motion Properties 7–9. Use at least 100 generated cases per property in memory, tag each test `Feature: bag-showcase, Property {number}: {property_text}` using its design title and retain failing seeds. Properties do not replace database, browser, accessibility or physical-phone checks. The optional tablet snapshot has no dependent work.

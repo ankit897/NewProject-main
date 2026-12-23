@@ -118,3 +118,18 @@ it('leaves out a card hidden after the index was read', async () => {
   const { fetcher } = scripted({ [`bags/${id}`]: [{ status: 401 }], [`photos/${id}`]: [{ status: 401 }] });
   expect(await createPublicReader(emulatorTarget, fetcher).readCard(id)).toEqual({ kind: 'unavailable' });
 });
+
+it('reads the campaign only while live, and treats a take-down mid-read as no campaign', async () => {
+  const details = { title: 'Diwali edit', message: 'New festive bags this week.' };
+  const live = scripted({ 'campaign/live': [{ status: 200, body: true }], 'campaign/details': [{ status: 200, body: details }], 'campaign/poster': [{ status: 200, body: photo }] });
+  expect(await createPublicReader(emulatorTarget, live.fetcher).readCampaign()).toEqual({ kind: 'campaign', campaign: { details, poster: photo } });
+  const down = scripted({ 'campaign/live': [{ status: 200, body: null }] });
+  expect(await createPublicReader(emulatorTarget, down.fetcher).readCampaign()).toEqual({ kind: 'none' });
+  expect(down.calls.map(call => call.path)).toEqual(['campaign/live']);
+  const midRead = scripted({ 'campaign/live': [{ status: 200, body: true }], 'campaign/details': [{ status: 401 }], 'campaign/poster': [{ status: 401 }] });
+  expect(await createPublicReader(emulatorTarget, midRead.fetcher).readCampaign()).toEqual({ kind: 'none' });
+  const priced = scripted({ 'campaign/live': [{ status: 200, body: true }], 'campaign/details': [{ status: 200, body: { title: 'Sale ₹999' } }], 'campaign/poster': [{ status: 200, body: photo }] });
+  expect(await createPublicReader(emulatorTarget, priced.fetcher).readCampaign()).toEqual({ kind: 'none' });
+  const failing = scripted({ 'campaign/live': ['network-error'] });
+  expect(await createPublicReader(emulatorTarget, failing.fetcher).readCampaign()).toEqual({ kind: 'error' });
+});

@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { newListingId } from '../../src/bag-link';
 import { containsPriceAmount, type PhotoRecord } from '../../src/listing-record';
 import { databaseUrl, provisionPracticeUsers, resetEmulators } from '../emulator/harness';
-import { hideBag, publishBag, restoreBag, setStock, syntheticPhoto } from './seed';
+import { hideBag, practiceCampaign, publishBag, publishCampaign, restoreBag, setStock, syntheticPhoto, takeDownCampaign } from './seed';
 
 /**
  * Class 5, task 6.6: the public privacy and no-price regression suite, in Chrome at phone
@@ -261,4 +261,32 @@ test('public pages, metadata and raw responses carry no price and no commerce fu
   expect(Object.keys(stored).sort()).toEqual(['height', 'jpegBase64', 'width']);
   const index = await (await page.request.get(databaseUrl('published'))).json() as Record<string, unknown>;
   expect(Object.values(index).every(value => value === true)).toBe(true);
+});
+
+test('a taken-down campaign leaves nothing public: page, head and raw answers match a never-saved one', async ({ page }) => {
+  await isolate(page.context());
+  const rawCampaign = async () => {
+    const answers = [];
+    for (const path of ['campaign/live', 'campaign/details', 'campaign/poster', 'campaign']) {
+      const response = await page.request.get(databaseUrl(path));
+      answers.push({ path, status: response.status(), body: await response.text() });
+    }
+    return answers;
+  };
+  const never = await rawCampaign();
+  await page.goto('/');
+  await expect(page.getByText('No bags on display right now.')).toBeVisible();
+  const neverScreen = (await page.locator('main').innerHTML()).replace(/ data-motion-state="[a-z]+"/g, '');
+
+  await publishCampaign(photo);
+  await page.reload();
+  await expect(page.getByRole('region', { name: practiceCampaign.title })).toBeVisible();
+  await takeDownCampaign();
+  await page.reload();
+  await expect(page.getByText('No bags on display right now.')).toBeVisible();
+  expect((await page.locator('main').innerHTML()).replace(/ data-motion-state="[a-z]+"/g, '')).toBe(neverScreen);
+  expect(await rawCampaign()).toEqual(never);
+  const html = await (await page.request.get('/')).text();
+  expect(html).not.toContain(practiceCampaign.title);
+  await expect(page.locator('head')).not.toContainText(practiceCampaign.title);
 });

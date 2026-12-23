@@ -70,3 +70,17 @@ export async function hideBag(id: string): Promise<void> {
 export async function restoreBag(id: string): Promise<void> {
   await expectOk(restRequest('PUT', `published/${id}`, { idToken: await ownerToken(), body: true }), 'Restore');
 }
+
+export const practiceCampaign = { title: 'Diwali edit', message: 'Festive bags all week. Ask us on Instagram.' };
+
+/** Publishes the festival poster, details and marker in one owner write. */
+export async function publishCampaign(poster: PhotoRecord): Promise<void> {
+  await expectOk(restRequest('PATCH', '', {
+    idToken: await ownerToken(),
+    body: { 'campaign/details': practiceCampaign, 'campaign/poster': poster, 'campaign/live': true },
+  }), 'Publish campaign');
+}
+
+export async function takeDownCampaign(): Promise<void> {
+  await expectOk(restRequest('DELETE', 'campaign/live', { idToken: await ownerToken() }), 'Take down campaign');
+}

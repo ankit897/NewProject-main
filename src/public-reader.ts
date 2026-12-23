@@ -15,6 +15,7 @@
  */
 import { isListingId } from './bag-link';
 import { databaseRestUrl, type DataTarget } from './data-target';
+import { validateCampaignDetails, type Campaign } from './campaign-record';
 import { validateBagRecord, validatePhotoRecord, type PhotoRecord, type StockState } from './listing-record';
 
 /** What a visitor may see of one bag. `photo` is `null` when the stored image data is unusable. */
@@ -33,6 +34,12 @@ export type ListingRead =
   | { readonly kind: 'unavailable' }
   | { readonly kind: 'error' };
 
+export type CampaignRead =
+  | { readonly kind: 'campaign'; readonly campaign: Campaign }
+  /** Taken down, never saved or unreadable: the Gallery simply shows no campaign. */
+  | { readonly kind: 'none' }
+  | { readonly kind: 'error' };
+
 export type Fetcher = (input: string, init: RequestInit) => Promise<Response>;
 
 export interface PublicReader {
@@ -41,6 +48,8 @@ export interface PublicReader {
   readCard(id: string, signal?: AbortSignal): Promise<ListingRead>;
   /** A detail page opened by its Bag Link. */
   readDetail(id: string, signal?: AbortSignal): Promise<ListingRead>;
+  /** The festival campaign, only while its marker reads true. */
+  readCampaign(signal?: AbortSignal): Promise<CampaignRead>;
 }
 
 type Answer = { readonly kind: 'value'; readonly value: unknown } | { readonly kind: 'denied' } | { readonly kind: 'error' };
@@ -107,6 +116,19 @@ export function createPublicReader(target: DataTarget, fetcher: Fetcher = (input
       if (!isListingId(id)) return { kind: 'unavailable' };
       const read = await readRecords(id, signal);
       return read === 'denied' ? { kind: 'unavailable' } : read;
+    },
+    async readCampaign(signal) {
+      const live = await get('campaign/live', signal);
+      if (live.kind !== 'value') return { kind: 'error' };
+      if (live.value !== true) return { kind: 'none' };
+      const [details, poster] = await Promise.all([get('campaign/details', signal), get('campaign/poster', signal)]);
+      if (details.kind === 'error' || poster.kind === 'error') return { kind: 'error' };
+      // Taken down while loading: show nothing rather than a partial campaign.
+      if (details.kind === 'denied' || poster.kind === 'denied') return { kind: 'none' };
+      const checkedDetails = validateCampaignDetails(details.value);
+      const checkedPoster = validatePhotoRecord(poster.value);
+      if (!checkedDetails.ok || !checkedPoster.ok) return { kind: 'none' };
+      return { kind: 'campaign', campaign: { details: checkedDetails.value, poster: checkedPoster.value } };
     },
     async readDetail(id, signal) {
       if (!isListingId(id)) return { kind: 'unavailable' };

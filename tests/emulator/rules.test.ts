@@ -311,3 +311,65 @@ describe('writes by the owner', () => {
     expect(await restGet('published')).toEqual({ status: 200, body: { [publishedId]: true, [id]: true } });
   });
 });
+
+describe('the festival campaign', () => {
+  const details = { title: 'Diwali edit', message: 'New festive bags this week.' };
+  const poster = preparedPhoto(40, 1280, 720);
+  const campaignChanges = (marker: unknown = true) => ({ 'campaign/details': details, 'campaign/poster': poster, 'campaign/live': marker });
+
+  it('is public only while live, and taking it down hides details and poster like they never existed', async () => {
+    // Nothing saved yet: every client sees the same refusal shape as later when taken down.
+    const before = [await restGet('campaign/live'), await restGet('campaign/details'), await restGet('campaign/poster')];
+    expectAccepted(await multiPath(owner, campaignChanges()), 'publish campaign');
+    for (const client of nonOwners) {
+      expect(await restGet('campaign/live', client.token())).toEqual({ status: 200, body: true });
+      expect(await restGet('campaign/details', client.token())).toEqual({ status: 200, body: details });
+      expect(await restGet('campaign/poster', client.token())).toEqual({ status: 200, body: poster });
+      expectRefused(await restGet('campaign', client.token()), `${client.label} parent read`);
+    }
+    expectAccepted(await restRequest('DELETE', 'campaign/live', { idToken: ownerToken }), 'take down');
+    const after = [await restGet('campaign/live'), await restGet('campaign/details'), await restGet('campaign/poster')];
+    expect(after).toEqual(before);
+    expect(JSON.stringify(after)).not.toContain('Diwali');
+    // The owner still reads the saved campaign and can show it again unchanged.
+    expect(await restGet('campaign/details', ownerToken)).toEqual({ status: 200, body: details });
+    expectAccepted(await restRequest('PUT', 'campaign/live', { idToken: ownerToken, body: true }), 'show again');
+    expect(await restGet('campaign/poster')).toEqual({ status: 200, body: poster });
+  });
+
+  it.each(nonOwners)('refuses every campaign write from a $label client', async client => {
+    const token = client.token();
+    for (const [what, attempt] of [
+      ['publish', () => multiPath(client, campaignChanges())],
+      ['details', () => restRequest('PUT', 'campaign/details', { idToken: token, body: details })],
+      ['poster', () => restRequest('PUT', 'campaign/poster', { idToken: token, body: poster })],
+    ] as const) expectRefused(await attempt(), `${client.label} ${what}`);
+    expectAccepted(await multiPath(owner, campaignChanges()), 'owner publish');
+    for (const [what, attempt] of [
+      ['take down', () => restRequest('DELETE', 'campaign/live', { idToken: token })],
+      ['retitle', () => restRequest('PUT', 'campaign/details/title', { idToken: token, body: 'Hijacked' })],
+    ] as const) expectRefused(await attempt(), `${client.label} ${what}`);
+    expect(await restGet('campaign/details')).toEqual({ status: 200, body: details });
+  });
+
+  it('refuses malformed details, an oversized poster, a bare marker and deletion, leaving nothing partial', async () => {
+    const bad: unknown[] = [
+      { title: '' }, { title: ' Padded' }, { title: 'x'.repeat(61) }, { title: 'Sale', message: 'x'.repeat(141) },
+      { title: 'Sale', price: 999 }, { message: 'No title' },
+    ];
+    for (const body of bad) expectRefused(await restRequest('PUT', 'campaign/details', { idToken: ownerToken, body }), `details ${JSON.stringify(body).slice(0, 60)}`);
+    for (const body of [{ ...poster, jpegBase64: `/9j/${'A'.repeat(maxPhotoBase64Length)}` }, { ...poster, width: 1281 }, { ...poster, extra: 1 }]) {
+      expectRefused(await restRequest('PUT', 'campaign/poster', { idToken: ownerToken, body }), 'poster');
+    }
+    expectRefused(await restRequest('PUT', 'campaign/live', { idToken: ownerToken, body: true }), 'marker without campaign');
+    expectRefused(await multiPath(owner, { 'campaign/details': details, 'campaign/live': true }), 'marker without poster');
+    expectRefused(await multiPath(owner, campaignChanges('yes')), 'invalid marker');
+    for (const path of ['campaign/details', 'campaign/poster', 'campaign/live']) {
+      expect(await restGet(path, ownerToken), path).toEqual({ status: 200, body: null });
+    }
+    expectAccepted(await multiPath(owner, campaignChanges()), 'valid publish');
+    for (const path of ['campaign/details', 'campaign/poster', 'campaign']) {
+      expectRefused(await restRequest('DELETE', path, { idToken: ownerToken }), `delete ${path}`);
+    }
+  });
+});

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { bagPath, formatBagLink } from './bag-link';
+import type { Campaign } from './campaign-record';
 import type { DataTarget } from './data-target';
 import type { FreshResult } from './fresh-view';
 import type { StockState } from './listing-record';
@@ -119,6 +120,25 @@ interface GalleryValue {
   /** How many index entries have been read so far. */
   readonly read: number;
   readonly cards: readonly VisitorListing[];
+  /** The live festival campaign, if any. */
+  readonly campaign: Campaign | null;
+}
+
+/**
+ * The owner's festival poster at the top of the Gallery. The poster keeps its own opaque
+ * mat at its source ratio; the title and message sit on a separate glass caption.
+ */
+export function CampaignBanner({ campaign }: { campaign: Campaign }) {
+  const url = usePhotoUrl(campaign.poster);
+  const { title, message } = campaign.details;
+  return <section className="campaign" aria-labelledby="campaign-title">
+    <BagPhoto photo={{ src: url, alt: `Campaign poster: ${title}`, width: campaign.poster.width, height: campaign.poster.height }} />
+    <div className="campaign-caption liquid-surface">
+      <p className="section-kicker">Now on</p>
+      <h2 id="campaign-title">{title}</h2>
+      {message !== undefined && <p>{message}</p>}
+    </div>
+  </section>;
 }
 
 async function readGroup(reader: PublicReader, ids: readonly string[], signal: AbortSignal): Promise<VisitorListing[] | 'error'> {
@@ -128,18 +148,20 @@ async function readGroup(reader: PublicReader, ids: readonly string[], signal: A
 }
 
 function galleryResult(value: GalleryValue): FreshResult<GalleryValue> {
-  return value.cards.length === 0 && value.read >= value.ids.length ? { kind: 'empty' } : { kind: 'shown', value };
+  const noBags = value.cards.length === 0 && value.read >= value.ids.length;
+  return noBags && value.campaign === null ? { kind: 'empty' } : { kind: 'shown', value };
 }
 
 export function ConnectedGallery({ target, handle }: { target: DataTarget; handle: string }) {
   const reader = useMemo(() => createPublicReader(target), [target]);
   const load = useCallback(async (signal: AbortSignal): Promise<FreshResult<GalleryValue>> => {
-    const index = await reader.readIndex(signal);
+    // The campaign is optional: if it can't be read, the Gallery still opens without it.
+    const [index, campaign] = await Promise.all([reader.readIndex(signal), reader.readCampaign(signal)]);
     if (index.kind === 'error') return { kind: 'error' };
     const first = index.ids.slice(0, galleryGroupSize);
     const cards = await readGroup(reader, first, signal);
     if (cards === 'error') return { kind: 'error' };
-    return galleryResult({ ids: index.ids, read: first.length, cards });
+    return galleryResult({ ids: index.ids, read: first.length, cards, campaign: campaign.kind === 'campaign' ? campaign.campaign : null });
   }, [reader]);
   const { view, retry, generation, complete } = useFreshRead(load, 'gallery');
   const [loadingMore, setLoadingMore] = useState(false);
@@ -160,7 +182,7 @@ export function ConnectedGallery({ target, handle }: { target: DataTarget; handl
     // A new read (Retry, return to the tab) replaced this one: drop the late answer.
     complete(mine, cards === 'error'
       ? { kind: 'error' }
-      : galleryResult({ ids: value.ids, read: value.read + next.length, cards: [...value.cards, ...cards] }));
+      : galleryResult({ ...value, read: value.read + next.length, cards: [...value.cards, ...cards] }));
   }, [value, loadingMore, generation, complete, reader]);
 
   let body: ReactNode;
@@ -168,8 +190,10 @@ export function ConnectedGallery({ target, handle }: { target: DataTarget; handl
   else if (view.kind === 'error' || view.kind === 'unavailable') body = <ServiceError onRetry={retry} />;
   else if (view.kind === 'empty') body = <p className="empty-state liquid-surface">No bags on display right now.</p>;
   else {
-    const { ids, read, cards } = view.value;
+    const { ids, read, cards, campaign } = view.value;
     body = <>
+      {campaign && <CampaignBanner campaign={campaign} />}
+      {cards.length === 0 && read >= ids.length && <p className="empty-state liquid-surface">No bags on display right now.</p>}
       {cards.length > 0 && <>
         <p className="gallery-intro">Pick a bag to ask about.</p>
         <ul className="gallery">

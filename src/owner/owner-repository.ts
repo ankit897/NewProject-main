@@ -43,6 +43,7 @@ import {
   type StockState,
 } from '../listing-record';
 import { planEdit, planPublish, type EditPatch, type PublishInput } from '../listing-writes';
+import { checkCampaignMessage, checkCampaignTitle, validateCampaignDetails, type CampaignDetails } from '../campaign-record';
 
 /** The outcome of one write, as far as the server has told us. */
 export type WriteResult =
@@ -83,6 +84,27 @@ export interface ListingSummary {
   readonly published: boolean;
 }
 
+/** What the server holds for the festival campaign right now. */
+export interface StoredCampaign {
+  readonly details: CampaignDetails | null;
+  readonly poster: PhotoRecord | null;
+  /** The marker reads exactly `true`: the campaign is on the Gallery. */
+  readonly live: boolean;
+}
+
+export interface CampaignInput {
+  readonly title: string;
+  readonly message?: string;
+  readonly poster: PhotoRecord;
+}
+
+/** Fields a campaign edit may change. `message: null` removes the message. */
+export interface CampaignPatch {
+  readonly title?: string;
+  readonly message?: string | null;
+  readonly poster?: PhotoRecord;
+}
+
 export interface OwnerRepository {
   publish(input: PublishInput): Promise<WriteResult>;
   edit(id: string, patch: EditPatch): Promise<WriteResult>;
@@ -95,6 +117,14 @@ export interface OwnerRepository {
   readListings(): Promise<FreshRead<ListingSummary[]>>;
   /** A fresh server read of one saved photo, hidden or not; `null` when none is stored. */
   readPhoto(id: string): Promise<FreshRead<PhotoRecord | null>>;
+  /** Saves the poster, title and message and puts the campaign on the Gallery, in one write. */
+  publishCampaign(input: CampaignInput): Promise<WriteResult>;
+  /** Changes only the supplied campaign fields; never the marker. */
+  editCampaign(patch: CampaignPatch): Promise<WriteResult>;
+  /** Sets or removes only the campaign marker. Taking it down deletes nothing. */
+  setCampaignLive(live: boolean): Promise<WriteResult>;
+  /** A fresh server read of the saved campaign and its marker. */
+  readCampaign(): Promise<FreshRead<StoredCampaign>>;
 }
 
 export interface OwnerRepositoryOptions {
@@ -271,6 +301,51 @@ export function createOwnerRepository(
       };
     },
 
+    publishCampaign(input) {
+      const details = validateCampaignDetails(input.message === undefined ? { title: input.title } : { title: input.title, message: input.message });
+      if (!details.ok) return Promise.resolve(invalid(details.problem));
+      const poster = validatePhotoRecord(input.poster);
+      if (!poster.ok) return Promise.resolve(invalid(poster.problem));
+      return write({ 'campaign/details': details.value, 'campaign/poster': poster.value, 'campaign/live': true });
+    },
+    editCampaign(patch) {
+      const changes: Record<string, unknown> = {};
+      if (patch.title !== undefined) {
+        const title = checkCampaignTitle(patch.title);
+        if (!title.ok) return Promise.resolve(invalid(title.problem));
+        changes['campaign/details/title'] = title.value;
+      }
+      if ('message' in patch) {
+        if (patch.message === null || patch.message === undefined) changes['campaign/details/message'] = null;
+        else {
+          const message = checkCampaignMessage(patch.message);
+          if (!message.ok) return Promise.resolve(invalid(message.problem));
+          changes['campaign/details/message'] = message.value;
+        }
+      }
+      if (patch.poster !== undefined) {
+        const poster = validatePhotoRecord(patch.poster);
+        if (!poster.ok) return Promise.resolve(invalid(poster.problem));
+        changes['campaign/poster'] = poster.value;
+      }
+      if (Object.keys(changes).length === 0) return Promise.resolve(invalid('Change the title, message or poster before saving.'));
+      return write(changes);
+    },
+    setCampaignLive(live) {
+      return write({ 'campaign/live': live ? true : null });
+    },
+    async readCampaign() {
+      const read = await freshValues(['campaign/details', 'campaign/poster', 'campaign/live']);
+      if (read.kind !== 'server') return read;
+      const [detailsValue, posterValue, liveValue] = read.value;
+      const details = detailsValue === null ? null : validateCampaignDetails(detailsValue);
+      const poster = posterValue === null ? null : validatePhotoRecord(posterValue);
+      if ((details && !details.ok) || (poster && !poster.ok)) return { kind: 'uncertain', problem: readUnreadable };
+      return {
+        kind: 'server',
+        value: { details: details?.ok ? details.value : null, poster: poster?.ok ? poster.value : null, live: liveValue === true },
+      };
+    },
     async readPhoto(id) {
       if (!isListingId(id)) return { kind: 'invalid', problem: 'Check a saved photo by its listing id.' };
       const read = await freshValues([`photos/${id}`]);

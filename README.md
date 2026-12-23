@@ -194,3 +194,9 @@ These are two separate records. The first can pass now; the second cannot until 
 | 7 | Offline MCP sample read; site independent of the lesson | `cd lesson/mcp && npm test`, `src/mcp-independence.test.ts` |
 
 **Launch readiness: BLOCKED.** No owner account, project, billing status, usage meter or production cache behaviour has been inspected. Every Part B step in `lesson/class-6.md` (B1–B7) is **PENDING** with its missing permission or check. The Instagram bio stays unchanged. The real handle (`VITE_INSTAGRAM_USERNAME`) and branding still need the owner's confirmation.
+
+## Liquid glass and the festival campaign (owner requests)
+
+**Look:** the page now has a soft colour field (lavender, peach, lime and sky blobs, at most 45 % over the paper) behind see-through glass (`rgba(255, 253, 248, 0.6)`, `blur(22px) saturate(160%)`, a white rim highlight and rounder corners). Bag photos and posters keep their opaque mats. Every colour the field can show is listed in `--backdrop-tones` in `src/styles.css`. Property 7 and the browser contrast audit measure text over each one, so text stays at 4.5:1 or better. Without backdrop-filter support the surfaces fall back to solid `#FFFDF8`, as before.
+
+**Festival campaign:** in `/owner`, **Festival campaign** → choose a poster, enter a title (and an optional message) → **Publish campaign**. It appears at the top of the Gallery. **Edit campaign** changes the title, message or poster; **Take down** removes it from the Gallery without deleting it; **Show on gallery** brings it back. Prices stay out of the title and message (the page refuses them) and should stay off the poster too.

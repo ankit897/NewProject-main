@@ -15,7 +15,8 @@ import type { EditPatch } from '../listing-writes';
 import { OwnerIntro } from '../OwnerIntro';
 import { usePhotoUrl } from '../photo-url';
 import { StockLabel } from '../StockLabel';
-import type { FreshRead, ListingSummary, OwnerRepository, StoredListing, WriteResult } from './owner-repository';
+import type { CampaignPatch, FreshRead, ListingSummary, OwnerRepository, StoredCampaign, StoredListing, WriteResult } from './owner-repository';
+import { maxCampaignMessageLength, maxCampaignTitleLength, posterPriceReminder } from '../campaign-record';
 import { openOwnerSession, type OwnerAccess, type OwnerSession, type OwnerSessionOptions } from './owner-session';
 import { prepareDisplayPhoto, type PhotoPreparer } from './prepare-photo';
 
@@ -543,6 +544,164 @@ function PrivateListings({ repository, preparePhoto, refresh, notice }: {
   );
 }
 
+/** Reads the campaign after a write and decides whether the intended change landed. */
+async function settleCampaign(repository: OwnerRepository, result: WriteResult, landed: (stored: StoredCampaign) => boolean):
+  Promise<{ stored: StoredCampaign } | { problem: string; stored?: StoredCampaign }> {
+  if (result.kind !== 'confirmed' && result.kind !== 'uncertain') return { problem: result.problem };
+  const read = await repository.readCampaign();
+  if (read.kind !== 'server') return { problem: result.kind === 'confirmed' ? read.problem : stillUnconfirmed };
+  if (landed(read.value)) return { stored: read.value };
+  return {
+    stored: read.value,
+    problem: result.kind === 'confirmed'
+      ? 'Another change replaced this one. The campaign shows what is saved now.'
+      : 'The catalogue didn’t save this change. Your entries are still here. Try again.',
+  };
+}
+
+function CampaignForm({ saved, repository, preparePhoto, onDone, onCancel }: {
+  saved: StoredCampaign | null;
+  repository: OwnerRepository;
+  preparePhoto: PhotoPreparer;
+  onDone: (stored: StoredCampaign, message: string) => void;
+  onCancel?: () => void;
+}) {
+  const editing = saved?.details != null && saved.poster != null;
+  const [title, setTitle] = useState(saved?.details?.title ?? '');
+  const [message, setMessage] = useState(saved?.details?.message ?? '');
+  const [poster, setPoster] = useState<PreparedChoice | null>(null);
+  const [pending, setPending] = useState(false);
+  const [result, setResult] = useState('');
+  const busy = useRef(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy.current) return;
+    const trimmedMessage = message.trim();
+    let write: () => Promise<WriteResult>;
+    let landed: (stored: StoredCampaign) => boolean;
+    if (!editing) {
+      if (poster === null) { setResult('Choose a poster first.'); return; }
+      const input = { title, ...(trimmedMessage === '' ? {} : { message: trimmedMessage }), poster: poster.photo };
+      write = () => repository.publishCampaign(input);
+      landed = stored => stored.live && stored.poster?.jpegBase64 === poster.photo.jpegBase64 && stored.details?.title === title.trim();
+    } else {
+      const patch: { title?: string; message?: string | null; poster?: PhotoRecord } = {};
+      if (title.trim() !== saved.details!.title) patch.title = title;
+      if (trimmedMessage === '' && saved.details!.message !== undefined) patch.message = null;
+      if (trimmedMessage !== '' && trimmedMessage !== saved.details!.message) patch.message = trimmedMessage;
+      if (poster) patch.poster = poster.photo;
+      if (Object.keys(patch).length === 0) { setResult('Nothing changed yet.'); return; }
+      write = () => repository.editCampaign(patch as CampaignPatch);
+      landed = stored => (patch.title === undefined || stored.details?.title === patch.title.trim())
+        && (!('message' in patch) || stored.details?.message === (patch.message ?? undefined))
+        && (patch.poster === undefined || stored.poster?.jpegBase64 === patch.poster.jpegBase64);
+    }
+    busy.current = true;
+    setPending(true);
+    setResult(editing ? 'Saving…' : 'Publishing…');
+    const outcome = await settleCampaign(repository, await write(), landed);
+    busy.current = false;
+    setPending(false);
+    if ('problem' in outcome) setResult(outcome.problem);
+    else onDone(outcome.stored, editing ? 'Saved the campaign.' : `Published the campaign “${outcome.stored.details?.title ?? title.trim()}”. It’s at the top of the Gallery now.`);
+  }
+
+  return (
+    <form className="owner-form owner-edit" aria-labelledby="campaign-form-title" aria-busy={pending} noValidate onSubmit={event => void submit(event)}>
+      <h4 id="campaign-form-title">{editing ? 'Edit campaign' : 'New campaign'}</h4>
+      <PhotoPicker label={editing ? 'Replace poster (optional)' : 'Poster (required)'} required={!editing} preparePhoto={preparePhoto}
+        disabled={pending} onPrepared={setPoster} />
+      <p className="owner-note">{posterPriceReminder}</p>
+      {poster && <figure className="owner-preview">
+        <OwnerPhoto source={poster.jpeg} width={poster.photo.width} height={poster.photo.height} alt="Preview of the prepared poster" className="preview-mat" />
+        <figcaption>Prepared poster, {poster.photo.width} × {poster.photo.height} px.</figcaption>
+      </figure>}
+      <label>Campaign title (required)
+        <input name="title" type="text" maxLength={maxCampaignTitleLength} required value={title} disabled={pending}
+          onChange={event => setTitle(event.currentTarget.value)} />
+      </label>
+      <label>Message (optional)
+        <input name="message" type="text" maxLength={maxCampaignMessageLength} value={message} disabled={pending}
+          onChange={event => setMessage(event.currentTarget.value)} />
+      </label>
+      <div className="owner-actions owner-actions-pair">
+        <button type="submit" disabled={pending}>{editing ? 'Save' : 'Publish campaign'}</button>
+        {onCancel && <button type="button" className="secondary" disabled={pending} onClick={onCancel}>Cancel</button>}
+      </div>
+      <p className="form-result" role="status" aria-live="polite" aria-atomic="true">{result}</p>
+    </form>
+  );
+}
+
+/** The festival poster: publish it, edit it, take it down and show it again. */
+function CampaignSection({ repository, preparePhoto }: { repository: OwnerRepository; preparePhoto: PhotoPreparer }) {
+  const [read, setRead] = useState<FreshRead<StoredCampaign> | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const busy = useRef(false);
+  useEffect(() => {
+    let active = true;
+    setRead(null);
+    void repository.readCampaign().then(result => { if (active) setRead(result); });
+    return () => { active = false; };
+  }, [repository, attempt]);
+
+  const stored = read?.kind === 'server' ? read.value : null;
+  const saved = stored !== null && stored.details !== null && stored.poster !== null;
+
+  async function toggle() {
+    if (busy.current || stored === null) return;
+    busy.current = true;
+    setPending(true);
+    setAnnouncement('');
+    const show = !stored.live;
+    const outcome = await settleCampaign(repository, await repository.setCampaignLive(show), next => next.live === show);
+    busy.current = false;
+    setPending(false);
+    if (outcome.stored) setRead({ kind: 'server', value: outcome.stored });
+    setAnnouncement('problem' in outcome ? outcome.problem
+      : show ? 'The campaign is back at the top of the Gallery.' : 'The campaign is taken down. Visitors no longer see it.');
+  }
+
+  let body;
+  if (read === null) body = <p role="status">Loading the campaign…</p>;
+  else if (read.kind !== 'server') {
+    body = <><p role="status">{read.problem}</p>
+      <button type="button" className="owner-button" onClick={() => setAttempt(count => count + 1)}>Try again</button></>;
+  } else if (!saved || editing) {
+    body = <CampaignForm saved={saved ? stored : null} repository={repository} preparePhoto={preparePhoto}
+      onCancel={editing ? () => setEditing(false) : undefined}
+      onDone={(next, message) => { setEditing(false); setRead({ kind: 'server', value: next }); setAnnouncement(message); }} />;
+  } else {
+    body = <div className="owner-campaign">
+      <OwnerPhoto source={stored.poster} width={stored.poster!.width} height={stored.poster!.height}
+        alt={`Campaign poster: ${stored.details!.title}`} className="owner-thumb" />
+      <div className="owner-row-copy">
+        <span className="owner-row-name">{stored.details!.title}</span>
+        {stored.details!.message !== undefined && <span className="owner-row-type">{stored.details!.message}</span>}
+        <span>{stored.live ? 'On the Gallery now.' : 'Taken down. Visitors don’t see it.'}</span>
+      </div>
+      <div className="owner-row-actions">
+        <button type="button" className="owner-button secondary" disabled={pending} onClick={() => setEditing(true)}>Edit campaign</button>
+        <button type="button" className="owner-button" disabled={pending} onClick={() => void toggle()}>
+          {pending ? 'Saving…' : stored.live ? 'Take down' : 'Show on gallery'}
+        </button>
+      </div>
+    </div>;
+  }
+  return (
+    <section className="owner-listings liquid-surface" aria-labelledby="campaign-section-title" aria-busy={read === null || pending}>
+      <h2 id="campaign-section-title">Festival campaign</h2>
+      <p className="owner-note">An optional poster at the top of the Gallery, for a festival or a new drop. Take it down any time; nothing is deleted.</p>
+      {body}
+      <p className="form-result" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+    </section>
+  );
+}
+
 function OwnerWorkspace({ repository, preparePhoto, draft, setDraft }: {
   repository: OwnerRepository; preparePhoto: PhotoPreparer; draft: Draft; setDraft: (update: (draft: Draft) => Draft) => void;
 }) {
@@ -551,6 +710,7 @@ function OwnerWorkspace({ repository, preparePhoto, draft, setDraft }: {
     <AddBagForm repository={repository} draft={draft} setDraft={setDraft} preparePhoto={preparePhoto}
       onPublished={message => setPublished(current => ({ count: current.count + 1, message }))} />
     <PrivateListings repository={repository} preparePhoto={preparePhoto} refresh={published.count} notice={published.message} />
+    <CampaignSection repository={repository} preparePhoto={preparePhoto} />
   </>;
 }
 

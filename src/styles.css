@@ -276,6 +276,17 @@ h2 { font-size: 1.15rem; line-height: 1.25; }
   font-weight: 400;
 }
 .show-more { margin-block-start: 1.25rem; max-inline-size: 24rem; }
+
+/* Festival campaign: the poster on its own opaque mat, the words on a separate glass caption. */
+.campaign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .625rem;
+  max-inline-size: 42rem;
+  margin-block: 1rem 1.5rem;
+}
+.campaign-caption { display: grid; gap: .375rem; min-inline-size: 0; padding: .9rem 1rem; border-radius: 1rem; }
+.campaign-caption h2 { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1.5rem; line-height: 1.15; }
 .unavailable > p + .action-button { margin-block-start: .75rem; }
 .unavailable, .empty-state { max-inline-size: 42rem; }
 
@@ -388,6 +399,8 @@ input::file-selector-button { min-inline-size: 44px; min-block-size: 44px; }
   gap: .5rem;
 }
 .owner-thumb { padding: .25rem; }
+.owner-campaign { display: grid; grid-template-columns: min(5rem, 30%) minmax(0, 1fr); align-items: start; gap: .625rem .75rem; }
+.owner-campaign .owner-row-actions { grid-column: 1 / -1; }
 .owner-thumb img { max-block-size: 6rem; }
 .photo-placeholder { display: block; inline-size: 100%; aspect-ratio: 1; background: var(--photo-mat); }
 .owner-preview { display: grid; gap: .375rem; margin: 0; min-inline-size: 0; }

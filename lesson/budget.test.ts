@@ -20,6 +20,13 @@ it('downloads about 1.11 GB a month at the average size and under 1.5 GB at the 
   expect(projection.databaseUploadBytesAtCap / MB).toBeCloseTo(3.28, 2);
 });
 
+it('adds the festival poster and still fits: under 8.3 MB stored and 1.7 GB downloaded at the cap', () => {
+  expect(projection.campaignStoredBytesAtCap).toBe(322 * KiB);
+  expect(projection.databaseStoredBytes.atPhotoCap + projection.campaignStoredBytesAtCap).toBeLessThan(8.3 * MB);
+  expect(projection.campaignDownloadBytesAtCap / GB).toBeCloseTo(0.205, 3);
+  expect(projection.databaseDownloadBytes.atPhotoCap + projection.campaignDownloadBytesAtCap).toBeLessThan(1.7 * GB);
+});
+
 it('keeps Hosting within 20 MB stored, 265 MB a month and 31 MB on the peak day', () => {
   expect(projection.hostingStoredBytes).toBeLessThanOrEqual(20 * MB);
   expect(projection.hostingTransferBytesPerMonth).toBe(265 * MB);
@@ -29,8 +36,8 @@ it('keeps Hosting within 20 MB stored, 265 MB a month and 31 MB on the peak day'
 it('compares every design meter, both Hosting transfer figures included, with its limit-outcome', () => {
   const all = meters(projection);
   expect(all.map(meter => meter.name)).toEqual([
-    'Realtime Database storage (at the photo cap)',
-    'Realtime Database downloads (at the photo cap)',
+    'Realtime Database storage (at the photo cap, with the campaign poster)',
+    'Realtime Database downloads (at the photo cap, with the campaign poster)',
     'Realtime Database simultaneous connections',
     'Realtime Database single string size',
     'Hosting storage',

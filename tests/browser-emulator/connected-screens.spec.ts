@@ -4,7 +4,7 @@ import type { PhotoRecord } from '../../src/listing-record';
 import { practiceOwner, provisionPracticeUsers, resetEmulators } from '../emulator/harness';
 import { auditScreen, focusIndicatorMinimum, summarise, walkFocusOrder } from '../browser/checks';
 import { phonePhotoFixtures } from '../fixtures/phone-photo-fixtures';
-import { hideBag, publishBag, syntheticPhoto } from './seed';
+import { hideBag, practiceCampaign, publishBag, publishCampaign, syntheticPhoto } from './seed';
 
 /**
  * Class 5, task 6.7: both sharing actions and Class 1's 320 px, contrast, target-size,
@@ -266,4 +266,27 @@ test('owner screens pass the phone checks signed out, signed in, pending, disabl
   await audit(page, 'owner edit error');
   await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%'));
   await audit(page, 'owner edit at 200% text');
+});
+
+test('a live festival campaign passes the phone checks on the Gallery and in the owner area', async ({ page }) => {
+  await isolate(page.context());
+  await publishBag(photo, 'Practice crescent');
+  await publishCampaign(photo);
+  await page.goto('/');
+  const banner = page.getByRole('region', { name: practiceCampaign.title });
+  await expect(banner.getByRole('img', { name: `Campaign poster: ${practiceCampaign.title}` })).toBeVisible();
+  await expect(banner.getByText(practiceCampaign.message)).toBeVisible();
+  // The poster keeps its own opaque mat, outside the glass caption.
+  expect(await banner.locator('img').evaluate(img => img.closest('.liquid-surface') === null && img.parentElement?.classList.contains('photo-mat'))).toBe(true);
+  await audit(page, 'gallery with campaign');
+  await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%'));
+  await audit(page, 'gallery with campaign at 200% text');
+
+  await signInAsOwner(page);
+  const section = page.getByRole('region', { name: 'Festival campaign' });
+  await expect(section.getByText('On the Gallery now.')).toBeVisible();
+  await audit(page, 'owner campaign live');
+  await section.getByRole('button', { name: 'Edit campaign' }).click();
+  await expect(section.getByRole('form', { name: 'Edit campaign' })).toBeVisible();
+  await audit(page, 'owner campaign edit form');
 });

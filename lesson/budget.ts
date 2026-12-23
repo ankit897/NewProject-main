@@ -31,6 +31,9 @@ export interface UsageAssumptions {
   readonly staticBytesPerVisitOrChange: number;
   readonly retainedReleases: number;
   readonly releaseBytes: number;
+  /** The festival poster (Requirement 8.12): at most one stored, read once per Gallery visit while live. */
+  readonly campaignPosters: number;
+  readonly campaignReadsPerVisit: number;
 }
 
 export const designAssumptions: UsageAssumptions = Object.freeze({
@@ -49,6 +52,8 @@ export const designAssumptions: UsageAssumptions = Object.freeze({
   staticBytesPerVisitOrChange: 0.5 * MB,
   retainedReleases: 10,
   releaseBytes: 2 * MB,
+  campaignPosters: 1,
+  campaignReadsPerVisit: 1,
 });
 
 /** Base64 stores every 3 bytes as 4 characters. */
@@ -63,6 +68,9 @@ export interface UsageForecast {
   readonly databaseDownloadBytes: { readonly average: number; readonly atPhotoCap: number; readonly photosOnlyAverage: number };
   /** Bytes the owner sends to the database per month (inbound, not a download meter). */
   readonly databaseUploadBytesAtCap: number;
+  /** The live campaign poster on top of the bags, at the photo cap. Hidden or live, it is stored. */
+  readonly campaignStoredBytesAtCap: number;
+  readonly campaignDownloadBytesAtCap: number;
   readonly largestStringBytes: number;
   readonly realtimeConnections: number;
   readonly hostingStoredBytes: number;
@@ -84,6 +92,8 @@ export function forecast(usage: UsageAssumptions = designAssumptions): UsageFore
       atPhotoCap: downloads(usage.maxPhotoBytes),
     },
     databaseUploadBytesAtCap: usage.photoUploadsPerMonth * base64Bytes(usage.maxPhotoBytes),
+    campaignStoredBytesAtCap: usage.campaignPosters * storedPerBag(usage.maxPhotoBytes),
+    campaignDownloadBytesAtCap: usage.visitsPerMonth * usage.campaignReadsPerVisit * base64Bytes(usage.maxPhotoBytes) * (1 + usage.downloadOverhead),
     largestStringBytes: base64Bytes(usage.maxPhotoBytes),
     // The owner's tab and the console. Visitor REST reads are short and not realtime.
     realtimeConnections: 2,
@@ -108,18 +118,18 @@ export interface Meter {
 export function meters(projection: UsageForecast = forecast()): Meter[] {
   return [
     {
-      name: 'Realtime Database storage (at the photo cap)',
+      name: 'Realtime Database storage (at the photo cap, with the campaign poster)',
       limit: 1 * GB,
       unit: 'bytes',
-      projected: projection.databaseStoredBytes.atPhotoCap,
+      projected: projection.databaseStoredBytes.atPhotoCap + projection.campaignStoredBytesAtCap,
       source: 'https://firebase.google.com/docs/database/usage/billing',
       atLimit: 'The database can be shut off. Storage does not shrink at the monthly reset: remove stored bytes first. Hidden photos still count.',
     },
     {
-      name: 'Realtime Database downloads (at the photo cap)',
+      name: 'Realtime Database downloads (at the photo cap, with the campaign poster)',
       limit: 10 * GB,
       unit: 'bytes/month',
-      projected: projection.databaseDownloadBytes.atPhotoCap,
+      projected: projection.databaseDownloadBytes.atPhotoCap + projection.campaignDownloadBytesAtCap,
       source: 'https://firebase.google.com/docs/database/usage/billing',
       atLimit: 'The database can be shut off until the next billing cycle, when the download allowance resets. No paid overage on Spark.',
     },
