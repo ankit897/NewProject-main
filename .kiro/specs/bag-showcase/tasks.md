@@ -212,7 +212,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Check the exact sample and refusal of any other URI, with network disabled and no secrets. Check app dependencies and Hosting output; exercise the visitor and owner suites without installing or running the lesson. The owner never needs MCP.
     - _Requirements: 8.3, 8.4_
 
-- [ ] 10. Final checkpoint: review the learning results separately from launch readiness
+- [x] 10. Final checkpoint: review the learning results separately from launch readiness
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 7.4, 7.5, 8.2, 8.3, 8.4_
 

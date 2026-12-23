@@ -176,3 +176,21 @@ Follow `lesson/class-6.md`. **Part A** is a local rehearsal: import `lesson/seed
 ## Class 7 · Read one offline sample with MCP (developer only)
 
 See `lesson/class-7.md`. The server, client, sample file and their single dev dependency live in `lesson/mcp/` with its own `package.json` and lockfile: `cd lesson/mcp && npm ci && npm run client && npm test`. The website never imports it. Its tests and build pass with that folder uninstalled.
+
+## Learning results versus launch readiness
+
+These are two separate records. The first can pass now; the second cannot until a person gathers live evidence.
+
+**Learning results (local, all automated checks passing):**
+
+| Class | Local pass check | Where it is checked |
+| --- | --- | --- |
+| 1 | 320 px layout, contrast, 44 px targets, motion and fallback rules | `npm test` (Playwright, Properties 7–9) |
+| 2 | Permanent Bag Links; hide/restore keeps content | `npm test` (Properties 1–3) |
+| 3 | Rules deny signed-out and wrong-UID clients; atomic publish | `npm run test:emulator` (`rules.test.ts`, owner tests) |
+| 4 | Photo + name + one Publish; one-tap stock; invalid file refused | `npm run test:emulator` (jsdom and Chrome), Property 5 |
+| 5 | Same link copied or manually copied; hidden looks unknown; no stale details | `npm run test:emulator`, Properties 4 and 6 |
+| 6 | Part A rehearsal from a built folder against the seed; budget fixture | `npm run test:rehearsal`, `lesson/budget.test.ts` |
+| 7 | Offline MCP sample read; site independent of the lesson | `cd lesson/mcp && npm test`, `src/mcp-independence.test.ts` |
+
+**Launch readiness: BLOCKED.** No owner account, project, billing status, usage meter or production cache behaviour has been inspected. Every Part B step in `lesson/class-6.md` (B1–B7) is **PENDING** with its missing permission or check. The Instagram bio stays unchanged. The real handle (`VITE_INSTAGRAM_USERNAME`) and branding still need the owner's confirmation.
