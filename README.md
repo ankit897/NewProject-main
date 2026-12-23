@@ -141,3 +141,19 @@ Signed in as the owner on `/owner` (emulator mode), the page shows **Add bag**, 
 Results are announced only after the server confirms. If the answer is lost, the page reads the server again before saying anything, keeps your input, and a retry reuses the same listing ID or stock target, so no duplicate bag appears. An unsent new bag survives an ended session; **Sign out** discards it.
 
 `npm run test:emulator` now also runs `playwright.emulator.config.ts`: Chrome at 320 px against the emulators prepares the real practice photos (portrait, a rotated copy with camera EXIF and GPS, and seeded noise), checks the stored bytes and size, refuses bad files, and runs the publish → stock → edit → hide → restore workflow. `tests/emulator/owner-form.test.tsx` covers double taps, a rules-denied write, an ended session and a lost acknowledgement through the page's own form.
+
+## Class 5 · Share the right bag and revisit it safely
+
+With a data target (`npm run dev:emulator`), `/` and `/bag/{id}` read the catalogue fresh from the database over anonymous REST: `cache: 'no-store'`, `credentials: 'omit'`, never the owner's token, even in the owner's own browser. Without a target (plain `npm run dev`, every build so far) the practice slots or **The catalogue is not connected.** appear as before.
+
+| What the visitor does | Expected result |
+| --- | --- |
+| Open `/` | *Loading the catalogue…*, then one card per published bag in ID order, six at a time with **Show more bags**. A successful empty read says **No bags on display right now.** A failed read says *We can’t load the catalogue right now. Try again.* with **Retry**, never a stored copy. |
+| Open a published Bag Link | The bag's name, handle, stock and full photo, then “Copy this bag’s link or take a screenshot. DM the link or screenshot to @yourbagshop on Instagram to ask for the price.”, the selectable Bag Link, **Copy link** and **Open Instagram** (`https://www.instagram.com/{username}/`). Sold-out bags keep both actions. |
+| Tap **Copy link** | *Link copied*. If the clipboard is refused or missing, a focused read-only field holds the same link: *Press and hold to copy this link.* |
+| Open a hidden, unknown or malformed link | The same **This bag isn’t available.** screen with **Back to gallery**: no ID, image or share controls. |
+| Leave, hide the tab, use Back/Forward or return from Instagram | The bag is cleared on `pagehide` or a hidden tab and read again on `pageshow` or return. Older answers are ignored, so a hidden bag never flashes back. |
+
+`firebase.json` is the local Hosting configuration only (nothing is deployed): `dist/` as the public folder, `/bag/**` and `/owner` rewritten to `index.html`, `Cache-Control: no-store` on every HTML route and a long cache only on fingerprinted `/assets/**`. The title and description are shop-only on every route. Hosting headers do not control the database origin's caching; Class 6 observes that separately.
+
+Tests: `src/public-reader.test.ts`, Properties 4 and 6 (`share-link.property.test.tsx`, `stale-read.property.test.tsx`), `src/hosting-config.test.ts` and `tests/browser/release-privacy.spec.ts` run with `npm test`. `npm run test:emulator` adds `tests/emulator/public-views.test.tsx` and, in Chrome, `public-privacy.spec.ts` (hidden versus unknown on refresh, Back/Forward, return from a local Instagram stand-in, a second browser, raw responses and initial HTML, then Restore and the database offline) and `connected-screens.spec.ts` (both sharing actions and the Class 1 phone checks on every connected visitor and owner state).

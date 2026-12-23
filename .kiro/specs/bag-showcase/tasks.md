@@ -101,7 +101,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Cover minimal publish, invalid file, changed photo/name/type at the old link, one-tap stock while published and hidden, then Restore. Check preview orientation, stripped metadata and size limits on real practice images. Double tap, denied write, expired session and lost acknowledgement must not create a duplicate or announce an unconfirmed save.
     - _Requirements: 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.5, 5.1, 6.2, 7.5_
 
-- [ ] 6. Class 5: Share the right bag and revisit it safely
+- [x] 6. Class 5: Share the right bag and revisit it safely
   - **Pass before moving on:** Paste a copied link into a fresh signed-out browser; the same bag opens. Deny clipboard access and manually copy the identical link. After an acknowledged Hide, the warmed link, Back and returning to the tab all show **“This bag isn’t available.”** just like an unknown ID. Restore brings back the same photo and saved stock at that link.
   - [x] 6.1 Wire the gallery and detail to fresh, anonymous Realtime Database REST reads
     - Read `/published.json` for IDs only, sort deterministically, then fetch named records/photos in small groups, with **Show more bags**. A direct link checks its marker before reading bag and photo. Use `no-store`, omit credentials even in an owner browser, and never serve a stored catalogue. If visibility changes mid-read, recheck the marker and discard the partial result.
@@ -127,7 +127,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Warm gallery, detail, photo and history; Hide and wait for acknowledgement. Compare hidden versus unknown on direct open, refresh, Back, return from Instagram (simulated locally) and a second signed-out browser. Inspect initial HTML, head, rendered view, index and direct bag/photo responses. Restore, then repeat the offline case: no stale flash, detail leak or cached-image fallback.
     - Inspect record shapes, owner forms, public pages, metadata, raw responses and built assets for price fields/amounts, private data or commerce functions. The instruction to **ask** for a price belongs on the detail page. Hide stops future public reads; it cannot recall screenshots or copies visitors already have.
     - _Requirements: 1.1, 1.2, 1.3, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 7.5_
-  - [ ] 6.7 Add required sharing and accessibility checks on the connected screens
+  - [x] 6.7 Add required sharing and accessibility checks on the connected screens
     - Check the exact instruction and handle, successful paste, denied/unavailable clipboard fallback and ordinary HTTPS profile destination. Intercept the external link locally; do not contact Instagram or send a DM. Exercise both stock states. Apply Class 1’s 320 px, contrast, target size, keyboard, screen-reader name/status, enlarged-text and motion checks to visitor and owner success, pending, disabled and error states.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 7.5_
 

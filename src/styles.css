@@ -360,7 +360,7 @@ input::file-selector-button { min-inline-size: 44px; min-block-size: 44px; }
 .owner-row-type { color: var(--muted-ink); }
 
 /* Class 4 phone workflow: photo preview, saved rows and their one-tap actions. */
-.owner-row { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: start; gap: .625rem .75rem; }
+.owner-row { display: grid; grid-template-columns: min(5rem, 30%) minmax(0, 1fr); align-items: start; gap: .625rem .75rem; }
 .owner-row-copy { display: grid; justify-items: start; gap: .375rem; min-inline-size: 0; }
 .owner-row-actions, .owner-row .row-problem, .owner-row .owner-edit { grid-column: 1 / -1; }
 .owner-row-actions {
