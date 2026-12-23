@@ -131,7 +131,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Check the exact instruction and handle, successful paste, denied/unavailable clipboard fallback and ordinary HTTPS profile destination. Intercept the external link locally; do not contact Instagram or send a DM. Exercise both stock states. Apply Class 1’s 320 px, contrast, target size, keyboard, screen-reader name/status, enlarged-text and motion checks to visitor and owner success, pending, disabled and error states.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 7.5_
 
-- [ ] 7. Checkpoint: finish the local visitor and owner journeys
+- [x] 7. Checkpoint: finish the local visitor and owner journeys
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 2.1, 3.2, 4.4, 6.5, 7.5, 8.2_
 
