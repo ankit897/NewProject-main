@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { PhotoRecord } from './listing-record';
 import { base64ToBytes } from './photo-geometry';
 
@@ -8,28 +8,21 @@ export function photoBlob(photo: Pick<PhotoRecord, 'jpegBase64'>): Blob {
 }
 
 /**
- * A short-lived `blob:` address for a photo, revoked when the photo changes or the view
- * unmounts. `null` while there is nothing to show, or when the stored bytes are unreadable,
- * so a caller can show a neutral placeholder instead of another photo.
+ * A short-lived `blob:` address for a photo, created with the view and revoked when the
+ * photo changes or the view unmounts. `null` when there is nothing to show or the stored
+ * bytes are unreadable, so a caller shows a neutral placeholder instead of another photo.
  */
 export function usePhotoUrl(source: Blob | Pick<PhotoRecord, 'jpegBase64'> | null): string | null {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    if (source === null) {
-      setUrl(null);
-      return;
-    }
-    let created: string;
+  const url = useMemo(() => {
+    if (source === null) return null;
     try {
-      created = URL.createObjectURL(source instanceof Blob ? source : photoBlob(source));
+      return URL.createObjectURL(source instanceof Blob ? source : photoBlob(source));
     } catch {
-      setUrl(null);
-      return;
+      return null;
     }
-    setUrl(created);
-    return () => {
-      URL.revokeObjectURL(created);
-    };
   }, [source]);
+  useEffect(() => () => {
+    if (url !== null) URL.revokeObjectURL(url);
+  }, [url]);
   return url;
 }

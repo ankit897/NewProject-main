@@ -12,7 +12,13 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: 'list',
-  use: { baseURL: practiceOrigin, channel: process.env.PLAYWRIGHT_CHANNEL ?? 'chrome' },
+  use: {
+    baseURL: practiceOrigin,
+    channel: process.env.PLAYWRIGHT_CHANNEL ?? 'chrome',
+    // Headless Chrome otherwise leaves a Copy link write waiting on a permission prompt that
+    // never resolves. Tests that need a refused clipboard replace the API themselves.
+    permissions: ['clipboard-read', 'clipboard-write'],
+  },
   // Isolated test servers. The learner's own dev server on 5173 is left alone.
   webServer: [
     {

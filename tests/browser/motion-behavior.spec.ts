@@ -265,6 +265,12 @@ async function prepareControlPage(page: Page, path: string): Promise<ControlReco
 for (const mode of ['pointer', 'keyboard'] as const) {
   test(`every visible action remains ${mode}-operable during its repeated transition`, async ({ page }) => {
     await installControlledObserver(page, { preventAnchorNavigation: true });
+    // This check is about operability, not copying. A real headless-Chrome clipboard write
+    // can leave a later page's file chooser unopened, so Copy link gets a resolved stand-in;
+    // the connected-screen suite exercises the real clipboard.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.resolve() } });
+    });
     const exercised: string[] = [];
 
     for (const route of measuredRoutes) {

@@ -82,7 +82,9 @@ it('keeps every gallery photo outside glass and motion targets', () => {
 it('uses separate glass surfaces for route navigation, bag reference and owner actions', () => {
   const detail = render(<App pathname={`/bag/${inputs.slots[0].id}`} inputs={inputs} catalogueOrigin={origin} />);
   expect(detail.container.querySelector('nav.liquid-surface')).not.toBeNull();
-  expect(detail.container.querySelector('.visitor-actions.liquid-surface[data-motion-target="repeated"]')).not.toBeNull();
+  expect(detail.container.querySelector('.visitor-actions.liquid-surface')).not.toBeNull();
+  // The copy and each sharing action are separate repeated targets inside that glass group.
+  expect(detail.container.querySelectorAll('.visitor-actions [data-motion-target="repeated"]')).toHaveLength(3);
   expect(detail.container.querySelector('.detail .photo-mat')?.closest('.liquid-surface, [data-motion-target]')).toBeNull();
   detail.unmount();
 

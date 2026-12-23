@@ -1,67 +1,14 @@
 import { useEffect, useLayoutEffect, useState, type ComponentType } from 'react';
 import type { ShellInputs, ShellSlot } from './shell-inputs';
-import { bagPath, formatBagLink, parseBagPath } from './bag-link';
+import { parseBagPath } from './bag-link';
 import type { DataTarget } from './data-target';
 import { OwnerIntro } from './OwnerIntro';
-import { StockLabel } from './StockLabel';
-import { displayHandle, placeholderInstagramUsername } from './shop-config';
+import { BackToGallery, BagDetailView, ConnectedDetail, ConnectedGallery, GalleryCards, GalleryFrame, Unavailable } from './public-views';
+import { displayHandle, parseInstagramUsername, placeholderInstagramUsername } from './shop-config';
 
 
-function BagPhoto({ photo }: Pick<ShellSlot, 'photo'>) {
-  return <div className="photo-mat"><img src={photo.src} alt={photo.alt} /></div>;
-}
-
-function Gallery({ slots, handle }: Pick<ShellInputs, 'slots'> & { handle: string }) {
-  return <section aria-labelledby="gallery-title">
-    <div className="section-heading">
-      <div>
-        <p className="section-kicker">Current edit</p>
-        <h1 id="gallery-title">Gallery</h1>
-      </div>
-      <span className="shop-handle">{handle}</span>
-    </div>
-    {slots.length === 0 ? <p className="empty-state liquid-surface">The catalogue is not connected.</p> : <>
-      <p className="gallery-intro">Pick a bag to ask about.</p>
-      <ul className="gallery">
-        {slots.map(slot => (
-          <li key={slot.id} className="listing-card">
-            <a className="card" href={bagPath(slot.id)} aria-labelledby={`name-${slot.id}`} aria-describedby={`stock-${slot.id}`}>
-              <BagPhoto photo={slot.photo} />
-              <div className="card-caption liquid-surface" data-motion-target="repeated">
-                <h2 id={`name-${slot.id}`}>{slot.name}</h2>
-                <StockLabel stock={slot.stock} id={`stock-${slot.id}`} />
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>}
-  </section>;
-}
-
-function BackToGallery() {
-  return <nav className="route-nav liquid-surface" aria-label="Catalogue navigation" data-motion-target="repeated">
-    <a className="back-link" href="/">Back to gallery</a>
-  </nav>;
-}
-
-function BagDetail({ slot, catalogueOrigin, handle }: { slot?: ShellSlot; catalogueOrigin: string; handle: string }) {
-  return <>
-    <BackToGallery />
-    {slot ? <article className="detail">
-      <header className="detail-heading liquid-surface" data-motion-target="repeated">
-        <p className="section-kicker">Bag reference</p>
-        <h1>{slot.name}</h1>
-        <div className="byline"><span>{handle}</span><StockLabel stock={slot.stock} /></div>
-      </header>
-      <BagPhoto photo={slot.photo} />
-      <section className="visitor-actions liquid-surface" aria-labelledby={`bag-link-title-${slot.id}`} data-motion-target="repeated">
-        <h2 id={`bag-link-title-${slot.id}`}>Bag Link</h2>
-        <p>Keep this reference with the bag when you contact the shop.</p>
-        <dl className="bag-link"><dt>Selectable link</dt><dd><code>{formatBagLink(catalogueOrigin, slot.id)}</code></dd></dl>
-      </section>
-    </article> : <div className="unavailable liquid-surface" data-motion-target="repeated"><h1>This bag isn’t available.</h1></div>}
-  </>;
+function FixtureBag({ slot, ...props }: { slot: ShellSlot; handle: string; username: string; catalogueOrigin: string }) {
+  return <BagDetailView bag={{ id: slot.id, name: slot.name, stock: slot.stock, photo: slot.photo }} {...props} />;
 }
 
 type OwnerAreaComponent = ComponentType<{ target: DataTarget }>;
@@ -133,16 +80,31 @@ export function App({ pathname, inputs, catalogueOrigin, dataTarget = null, inst
     };
   }, [pathname]);
 
+  const username = parseInstagramUsername(instagramUsername);
   let view;
   if (pathname === '/') {
-    view = <Gallery slots={inputs.slots} handle={handle} />;
+    // A data target means fresh public reads; without one, only local practice slots exist.
+    view = dataTarget !== null
+      ? <ConnectedGallery target={dataTarget} handle={handle} />
+      : <GalleryFrame handle={handle}>
+        {inputs.slots.length === 0
+          ? <p className="empty-state liquid-surface">The catalogue is not connected.</p>
+          : <GalleryCards bags={inputs.slots} />}
+      </GalleryFrame>;
   } else if (pathname === '/owner') {
     view = <Owner LocalOwnerForm={inputs.LocalOwnerForm} dataTarget={dataTarget} />;
   } else if (pathname.startsWith('/bag/')) {
     // One canonical ID segment names a bag. A malformed segment shares the same neutral
     // screen as an unknown or hidden bag, so a visited path discloses nothing.
     const id = parseBagPath(pathname);
-    view = <BagDetail slot={id === null ? undefined : inputs.slots.find(slot => slot.id === id)} catalogueOrigin={catalogueOrigin} handle={handle} />;
+    if (dataTarget !== null) {
+      view = <ConnectedDetail target={dataTarget} id={id} handle={handle} username={username} catalogueOrigin={catalogueOrigin} />;
+    } else {
+      const slot = id === null ? undefined : inputs.slots.find(candidate => candidate.id === id);
+      view = <><BackToGallery />{slot
+        ? <FixtureBag slot={slot} handle={handle} username={username} catalogueOrigin={catalogueOrigin} />
+        : <Unavailable />}</>;
+    }
   } else {
     view = <><div className="unavailable liquid-surface" data-motion-target="repeated"><h1>Page not found</h1></div><BackToGallery /></>;
   }

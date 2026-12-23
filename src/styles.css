@@ -217,6 +217,47 @@ h2 { font-size: 1.15rem; line-height: 1.25; }
   user-select: all;
 }
 .owner-intro { display: grid; gap: .5rem; max-inline-size: 42rem; }
+
+/* Class 5 sharing actions and connected states. Full-width controls, one per row at 320 px. */
+.share-copy { display: grid; gap: .625rem; min-inline-size: 0; }
+.dm-instruction { color: var(--ink); font-weight: 600; }
+.share-buttons { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: .6rem .9rem;
+  color: #fff;
+  background: var(--plum);
+  border: 1px solid var(--plum);
+  border-radius: .375rem;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.action-button:hover { background: var(--plum-hover); border-color: var(--plum-hover); }
+.action-button:active { background: var(--plum-active); border-color: var(--plum-active); }
+.action-button.secondary { color: var(--plum); background: var(--surface-solid); border-color: var(--plum); }
+.action-button.secondary:hover { color: #fff; background: var(--plum-hover); }
+.action-button.secondary:active { color: #fff; background: var(--plum-active); }
+.action-button:disabled { color: var(--ink); background: #e2ddd5; border-color: #6b626d; cursor: not-allowed; }
+.manual-copy { display: grid; gap: .375rem; font-weight: 700; min-inline-size: 0; }
+.manual-copy input {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  padding: .55rem .675rem;
+  border: 1px solid var(--ink);
+  border-radius: .375rem;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 400;
+}
+.show-more { margin-block-start: 1.25rem; max-inline-size: 24rem; }
+.unavailable > p + .action-button { margin-block-start: .75rem; }
 .unavailable, .empty-state { max-inline-size: 42rem; }
 
 :where(a, button, input) { min-inline-size: 44px; min-block-size: 44px; }

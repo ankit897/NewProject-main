@@ -103,15 +103,15 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
 
 - [ ] 6. Class 5: Share the right bag and revisit it safely
   - **Pass before moving on:** Paste a copied link into a fresh signed-out browser; the same bag opens. Deny clipboard access and manually copy the identical link. After an acknowledged Hide, the warmed link, Back and returning to the tab all show **“This bag isn’t available.”** just like an unknown ID. Restore brings back the same photo and saved stock at that link.
-  - [ ] 6.1 Wire the gallery and detail to fresh, anonymous Realtime Database REST reads
+  - [x] 6.1 Wire the gallery and detail to fresh, anonymous Realtime Database REST reads
     - Read `/published.json` for IDs only, sort deterministically, then fetch named records/photos in small groups, with **Show more bags**. A direct link checks its marker before reading bag and photo. Use `no-store`, omit credentials even in an owner browser, and never serve a stored catalogue. If visibility changes mid-read, recheck the marker and discard the partial result.
     - Distinguish pending, confirmed empty and service failure with **Retry**. Malformed, hidden and unknown details get the same neutral screen with **Back to gallery**, no echoed ID, image or share controls. On bad image data use a neutral placeholder, never another bag’s photo.
     - _Requirements: 1.1, 1.2, 1.3, 4.3, 4.4, 4.5, 5.2, 6.3_
-  - [ ] 6.2 Connect navigation and Hosting configuration to the privacy boundary
+  - [x] 6.2 Connect navigation and Hosting configuration to the privacy boundary
     - Clear bag text, image URLs and actions on route exit, `pagehide` and hidden tabs. On direct open, `pageshow` (including Back/Forward) or visible-tab return, show pending until a new read succeeds. Ignore older completions. Offline/quota errors must not reuse content or imply a bag sold.
     - Configure classic Hosting rewrites for `/bag/*` and `/owner`; use a generic shop-only shell and `Cache-Control: no-store` on HTML routes. Only fingerprinted, content-free assets may be long-cached. No per-bag title, preview image, structured data, sitemap entry, embedded catalogue, bundled photo, service worker or offline fallback. Hosting headers cannot establish the database origin’s cache behavior.
     - _Requirements: 1.1, 1.3, 4.2, 4.3, 4.4, 5.2_
-  - [ ] 6.3 Wire both sharing actions on every published detail, including sold-out bags
+  - [x] 6.3 Wire both sharing actions on every published detail, including sold-out bags
     - Show exactly: “Copy this bag’s link or take a screenshot. DM the link or screenshot to @yourbagshop on Instagram to ask for the price.” Substitute the configured handle. Keep name, handle, stock and full photo together for the screenshot. Display the wrapping, selectable canonical Bag Link.
     - **Copy link** writes that URL to the clipboard during the tap; announce “Link copied” only on success. On denial/missing API, focus a read-only field with the same URL and “Press and hold to copy this link.” **Open Instagram** links to `https://www.instagram.com/{username}/` using the validated configured username. The visitor chooses the screenshot or link, enters a message, attaches and sends it on Instagram. The site never prefills, attaches or sends anything.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 4.2, 5.2, 5.3_

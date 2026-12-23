@@ -16,7 +16,12 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   timeout: 60_000,
-  use: { baseURL: emulatorPageOrigin, channel: process.env.PLAYWRIGHT_CHANNEL ?? 'chrome' },
+  use: {
+    baseURL: emulatorPageOrigin,
+    channel: process.env.PLAYWRIGHT_CHANNEL ?? 'chrome',
+    // See playwright.config.ts: tests that need a refused clipboard replace the API themselves.
+    permissions: ['clipboard-read', 'clipboard-write'],
+  },
   webServer: [
     {
       command: 'npx vite --mode emulator --port 5176',

@@ -159,9 +159,10 @@ test('keyboard order follows the page, with a visible focus ring on each stop', 
   expect(cards.map(step => step.name)).toEqual(galleryNames);
 
   await page.goto(`/bag/${tallSlot.id}`);
-  expect(await countFocusable(page), 'the detail has only Back to gallery').toBe(1);
-  const detail = await walkFocusOrder(page, 1);
-  expect(detail.map(step => step.name)).toEqual(['Back to gallery']);
+  const detailNames = ['Back to gallery', 'Copy link', 'Open Instagram'];
+  expect(await countFocusable(page), 'the detail has Back to gallery and the two sharing actions').toBe(detailNames.length);
+  const detail = await walkFocusOrder(page, detailNames.length);
+  expect(detail.map(step => step.name)).toEqual(detailNames);
 
   await page.goto(owner);
   const ownerNames = [
