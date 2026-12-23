@@ -123,7 +123,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - **Property 6: An old response cannot reopen a hidden bag**
     - Generate navigation, suspension, resume, error and out-of-order completion sequences. No old response can repaint a bag after a new read starts, fails or returns unavailable; only current confirmed data can be shown.
     - **Validates: Requirements 1.3, 4.3, 4.4**
-  - [ ] 6.6 Add the required public privacy and no-price regression suite
+  - [x] 6.6 Add the required public privacy and no-price regression suite
     - Warm gallery, detail, photo and history; Hide and wait for acknowledgement. Compare hidden versus unknown on direct open, refresh, Back, return from Instagram (simulated locally) and a second signed-out browser. Inspect initial HTML, head, rendered view, index and direct bag/photo responses. Restore, then repeat the offline case: no stale flash, detail leak or cached-image fallback.
     - Inspect record shapes, owner forms, public pages, metadata, raw responses and built assets for price fields/amounts, private data or commerce functions. The instruction to **ask** for a price belongs on the detail page. Hide stops future public reads; it cannot recall screenshots or copies visitors already have.
     - _Requirements: 1.1, 1.2, 1.3, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 7.5_
