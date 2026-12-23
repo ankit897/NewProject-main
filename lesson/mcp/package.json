@@ -1,0 +1,15 @@
+{
+  "name": "bag-showcase-mcp-lesson",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Class 7: read one offline sample resource over stdio MCP. Developer only; the website never uses it.",
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "client": "node client.mjs",
+    "test": "node --test lesson.test.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.20.0"
+  }
+}
