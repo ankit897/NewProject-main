@@ -93,6 +93,8 @@ export interface OwnerRepository {
   readListing(id: string): Promise<FreshRead<StoredListing>>;
   /** A fresh server read of every saved bag, hidden ones included, in ID order. */
   readListings(): Promise<FreshRead<ListingSummary[]>>;
+  /** A fresh server read of one saved photo, hidden or not; `null` when none is stored. */
+  readPhoto(id: string): Promise<FreshRead<PhotoRecord | null>>;
 }
 
 export interface OwnerRepositoryOptions {
@@ -269,6 +271,15 @@ export function createOwnerRepository(
       };
     },
 
+    async readPhoto(id) {
+      if (!isListingId(id)) return { kind: 'invalid', problem: 'Check a saved photo by its listing id.' };
+      const read = await freshValues([`photos/${id}`]);
+      if (read.kind !== 'server') return read;
+      const [value] = read.value;
+      if (value === null) return { kind: 'server', value: null };
+      const photo = validatePhotoRecord(value);
+      return photo.ok ? { kind: 'server', value: photo.value } : { kind: 'uncertain', problem: readUnreadable };
+    },
     async readListings() {
       const read = await freshValues(['bags', 'published']);
       if (read.kind !== 'server') return read;
