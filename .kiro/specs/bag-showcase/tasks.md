@@ -83,21 +83,21 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 3.1, 4.3, 4.4, 8.2_
 
-- [ ] 5. Class 4: Publish and maintain a bag from a phone
+- [x] 5. Class 4: Publish and maintain a bag from a phone
   - **Pass before moving on:** In the local phone rehearsal, choose a real bag photo, enter just its short name and tap **Publish** once. A signed-out read shows one complete **Available** bag. An invalid file gives a useful error and no public entry. One stock tap changes the label without a separate Save.
-  - [ ] 5.1 Connect a phone image picker, display-photo preparation and preview
+  - [x] 5.1 Connect a phone image picker, display-photo preparation and preview
     - Bound input size and decoded pixels before large allocations. Honor orientation, convert to sRGB, resize without cropping or upscaling (long edge ≤1280 px), and re-encode to JPEG without filename, EXIF or GPS. Aim for 180 KiB; reject above 240 KiB (327,680 base64 characters). Store only the prepared photo. Revoke temporary display URLs when finished.
     - Show the actual prepared preview. For an unreadable/oversized image keep the name and form intact; suggest a smaller JPEG, PNG or WebP, or exporting JPEG for unsupported HEIC. Do not upload until Publish or an edit is saved.
     - _Requirements: 3.2, 3.3, 4.3, 6.2_
-  - [ ] 5.2 Wire Publish, edit, one-tap stock and Hide/Restore to the owner form
+  - [x] 5.2 Wire Publish, edit, one-tap stock and Hide/Restore to the owner form
     - Publish name + prepared photo with one multi-path write; type is optional. In **On display** and **Hidden**, offer **Edit**, **Mark sold out** / **Mark available** and a separate **Hide** / **Restore**. Save only the changed fields. No price input, rebuild, extra stock-save step or destructive hide.
     - Disable pending actions and announce success only after server acknowledgement. Preserve input on failure. On an uncertain result, re-read record and marker before retrying with the same ID or stock target. An edit in another tab must not undo Hide.
     - _Requirements: 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.5, 5.1, 6.3, 7.6_
-  - [ ] 5.3 Write the property test for photo sizing and storage
+  - [x] 5.3 Write the property test for photo sizing and storage
     - **Property 5: Display-photo geometry and stored bytes are preserved**
     - Generate oriented dimensions, including tall/wide extremes, and valid prepared JPEGs. Check uniform scaling, no enlargement, at most one pixel of rounding per dimension and exact byte recovery from base64. Compare to the prepared JPEG, not the camera original.
     - **Validates: Requirements 3.2, 6.2**
-  - [ ] 5.4 Add required phone-form-to-emulator tests
+  - [x] 5.4 Add required phone-form-to-emulator tests
     - Cover minimal publish, invalid file, changed photo/name/type at the old link, one-tap stock while published and hidden, then Restore. Check preview orientation, stripped metadata and size limits on real practice images. Double tap, denied write, expired session and lost acknowledgement must not create a duplicate or announce an unconfirmed save.
     - _Requirements: 3.1, 3.2, 3.3, 4.1, 4.2, 4.3, 4.5, 5.1, 6.2, 7.5_
 

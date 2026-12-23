@@ -124,3 +124,20 @@ PATH="$PWD/.local-tools/jdk/bin:$PATH" npm run test:emulator
 - `tests/emulator/harness.ts` has the practice identities, REST helpers that always send `?ns=demo-bag-showcase-default-rtdb`, an independent REST sign-in and the setup-only admin helpers. `tests/emulator/sessions.ts` opens the app's own owner sessions.
 - `owner-repository.test.ts` checks every operation against a fresh REST read: the covered namespace, atomic publish, field-only edits and stock changes, marker-only hide and restore (including reading and replacing a hidden photo), refusal for another account, and the uncertain paths. `owner-area.test.tsx` signs in through the page form and checks the UID gate, sign-out and an ended session.
 - `rules.test.ts` tests the rules directly over REST as three ordinary clients: signed out, a different UID and the owner. It covers root, parent, shallow, query and named reads of published and hidden bags and photos; create, edit, stock, photo, hide and restore writes; malformed or extra fields, an oversized photo, invalid markers and IDs, deletions; and a publish with one invalid part, which must leave no bag, photo or marker behind. Every refusal is confirmed by a fresh owner read.
+
+## Class 4 · Publish and maintain a bag from a phone
+
+Signed in as the owner on `/owner` (emulator mode), the page shows **Add bag**, then **Your bags** with **On display** and **Hidden** lists.
+
+| Step | Expected result |
+| --- | --- |
+| Choose a real bag photo | *Preparing the photo…*, then *Photo ready. Check the preview.* and the prepared preview with its pixel size. The photo is turned upright, converted to sRGB, shrunk to a 1280 px long edge without cropping or enlarging, and re-encoded as a JPEG of about 180 KiB (240 KiB at most). File name, EXIF and GPS data are dropped. Nothing is uploaded yet. |
+| Enter a short name and tap **Publish** once | *Published “…”. It’s on display now.* A signed-out read shows one complete **Available** bag. The type is optional; there is no price, stock or upload field. |
+| Choose an unreadable, HEIC, oversized or huge-pixel file | A message suggesting a smaller JPEG, PNG or WebP (or exporting HEIC as JPEG). The name and type stay; nothing is published. |
+| Tap **Mark sold out** / **Mark available** | One tap saves the change. The button is disabled until the server confirms. Works while hidden too. |
+| **Edit** → change name, type or photo → **Save** | Only the changed fields are written. The Bag Link stays the same. |
+| **Hide** / **Restore** | Only the marker moves. Hidden bags keep their photo, name and stock and come back at the same link. |
+
+Results are announced only after the server confirms. If the answer is lost, the page reads the server again before saying anything, keeps your input, and a retry reuses the same listing ID or stock target, so no duplicate bag appears. An unsent new bag survives an ended session; **Sign out** discards it.
+
+`npm run test:emulator` now also runs `playwright.emulator.config.ts`: Chrome at 320 px against the emulators prepares the real practice photos (portrait, a rotated copy with camera EXIF and GPS, and seeded noise), checks the stored bytes and size, refuses bad files, and runs the publish → stock → edit → hide → restore workflow. `tests/emulator/owner-form.test.tsx` covers double taps, a rules-denied write, an ended session and a lost acknowledgement through the page's own form.

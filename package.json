@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "emulators": "firebase emulators:start --config firebase.local.json --project demo-bag-showcase --only auth,database",
     "test:unit": "vitest run",
-    "test:emulator": "firebase emulators:exec --config firebase.local.json --project demo-bag-showcase --only auth,database \"vitest run --config vitest.emulator.config.ts\"",
+    "test:emulator": "firebase emulators:exec --config firebase.local.json --project demo-bag-showcase --only auth,database \"vitest run --config vitest.emulator.config.ts && playwright test --config playwright.emulator.config.ts\"",
     "test:browser": "npm run build && playwright test",
     "test": "npm run test:unit && npm run test:browser"
   },

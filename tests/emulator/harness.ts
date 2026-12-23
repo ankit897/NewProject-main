@@ -215,3 +215,15 @@ export async function assertRulesAreLive(): Promise<void> {
     throw new Error(`The Auth emulator is not answering at ${authOrigin}. Run the suite with \`npm run test:emulator\`.`, { cause: error });
   }
 }
+
+/** SETUP. Re-enables an account that `endSession` disabled, so the owner can sign in again. */
+export async function resumeAccount(user: PracticeUser): Promise<void> {
+  await expectAdminOk(
+    await fetch(new URL(`/identitytoolkit.googleapis.com/v1/projects/${projectId}/accounts:update`, authOrigin), {
+      method: 'POST',
+      headers: adminHeaders,
+      body: JSON.stringify({ localId: user.uid, disableUser: false }),
+    }),
+    `Re-enabling ${user.email}`,
+  );
+}
