@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/firebase-tools/schema/firebase-config.json",
+  "database": [
+    { "instance": "demo-bag-showcase-default-rtdb", "rules": "database.rules.json" }
+  ],
+  "emulators": {
+    "hub": { "host": "127.0.0.1" },
+    "logging": { "host": "127.0.0.1" },
+    "auth": { "host": "127.0.0.1", "port": 9099 },
+    "database": { "host": "127.0.0.1", "port": 9000 },
+    "ui": { "enabled": false }
+  }
+}

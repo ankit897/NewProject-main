@@ -1,0 +1,286 @@
+{
+  "pbtResults": {
+    "1.5 Write the property test for surface fallback and contrast": {
+      "status": "passed",
+      "lastRunTimestamp": 1797720980360
+    },
+    "2.4 Write the property test for changes to saved bags": {
+      "status": "passed",
+      "lastRunTimestamp": 1797798877993
+    },
+    "2.5 Write the property test for the minimum publish input": {
+      "status": "passed",
+      "lastRunTimestamp": 1797798878358
+    },
+    "2.3 Write the property test for public projections": {
+      "status": "passed",
+      "lastRunTimestamp": 1797798876994
+    }
+  },
+  "executionHistory": {
+    "1.1 Set up the local React/Vite shell and practice inputs": [
+      {
+        "executionId": "6b4d193c-8a5f-4c87-b581-0732f1be8f4f",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797715657235
+      }
+    ],
+    "1.2 Build the gallery card, detail and owner form with shared accessible styles": [
+      {
+        "executionId": "51fff9cc-bc61-4e03-957a-29f141d0761b",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797716851819
+      },
+      {
+        "executionId": "8dc35255-abae-406a-a02f-5f86d12f5719",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797717505466
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797720305575
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797720335663
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797720773666
+      }
+    ],
+    "1.3 Add the required layout and accessibility checks": [
+      {
+        "executionId": "7f7feaf8-15a1-4a0e-81cf-6d325c052dc8",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797717824264
+      },
+      {
+        "executionId": "7f7feaf8-15a1-4a0e-81cf-6d325c052dc8",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797719562742
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797720311793
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797720783551
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797722201032
+      }
+    ],
+    "1. Class 1: Lay out a phone-sized issue": [
+      {
+        "executionId": "7f7feaf8-15a1-4a0e-81cf-6d325c052dc8",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797719562793
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797720319505
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797722227646
+      }
+    ],
+    "1.5 Write the property test for surface fallback and contrast": [
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797720791386
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797722210314
+      }
+    ],
+    "1.6 Write the property test for motion failure cleanup": [
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797720798920
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797722218026
+      }
+    ],
+    "1.7 Write the property test for bounded finite motion": [
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797720806279
+      },
+      {
+        "executionId": "f13005aa-6456-4c4d-8d15-5ef253c1efb3",
+        "chatSessionId": "sess_e3927bfa-429c-4b9f-9fad-a2fa8544fb47",
+        "timestamp": 1797722227594
+      }
+    ],
+    "2.1 Define the TypeScript record shapes and Bag Link formatter": [
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797722315864
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797722367277
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797723464920
+      }
+    ],
+    "2.2 Connect the fixture screens to an in-memory catalogue": [
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797722317381
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797723470520
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797725154987
+      }
+    ],
+    "2.3 Write the property test for public projections": [
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797722318475
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797725160951
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797728639942
+      }
+    ],
+    "2.4 Write the property test for changes to saved bags": [
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797722320074
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797725162480
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797728646856
+      }
+    ],
+    "2.5 Write the property test for the minimum publish input": [
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797722321673
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797725164018
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797728654138
+      }
+    ],
+    "2. Class 2: Give every bag a permanent address": [
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797722340771
+      },
+      {
+        "executionId": "1882731f-cb47-400e-a0d7-fae0929921da",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797728654195
+      }
+    ],
+    "3.1 Configure the Auth/Realtime Database emulators and write deny-by-default rules": [
+      {
+        "executionId": "63061045-70d8-4d81-af12-54c010515d8a",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797756250467
+      },
+      {
+        "executionId": "63061045-70d8-4d81-af12-54c010515d8a",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797756391289
+      },
+      {
+        "executionId": "63061045-70d8-4d81-af12-54c010515d8a",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797776017704
+      }
+    ],
+    "3.2 Connect the lazy-loaded owner area to the emulator repository": [
+      {
+        "executionId": "63061045-70d8-4d81-af12-54c010515d8a",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797756251395
+      },
+      {
+        "executionId": "63061045-70d8-4d81-af12-54c010515d8a",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797776096110
+      },
+      {
+        "executionId": "63061045-70d8-4d81-af12-54c010515d8a",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797799081320
+      }
+    ],
+    "3.3 Add required direct rules tests for anonymous, wrong-UID and owner clients": [
+      {
+        "executionId": "63061045-70d8-4d81-af12-54c010515d8a",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797756252424
+      },
+      {
+        "executionId": "63061045-70d8-4d81-af12-54c010515d8a",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797799081765
+      }
+    ],
+    "3. Class 3: Put the owner boundary in the database": [
+      {
+        "executionId": "63061045-70d8-4d81-af12-54c010515d8a",
+        "chatSessionId": "sess_defff216-154a-4549-80be-33c871aaf1cf",
+        "timestamp": 1797756390840
+      }
+    ]
+  }
+}

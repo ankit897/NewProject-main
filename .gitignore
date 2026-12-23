@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.local-tools/
+.env*.local
+practice/photos/
+firebase-debug.log*
+database-debug.log*

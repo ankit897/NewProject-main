@@ -1,0 +1,52 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "published": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.uid === 'practice-owner-uid'",
+        ".validate": "newData.val() === true && $id.matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/) && $id !== '00000000-0000-0000-0000-000000000000' && newData.parent().parent().child('bags').child($id).hasChildren(['name', 'stock']) && newData.parent().parent().child('photos').child($id).hasChildren(['jpegBase64', 'width', 'height'])"
+      }
+    },
+    "bags": {
+      ".read": "auth != null && auth.uid === 'practice-owner-uid'",
+      "$id": {
+        ".read": "root.child('published').child($id).val() === true",
+        ".write": "auth != null && auth.uid === 'practice-owner-uid' && newData.exists()",
+        ".validate": "$id.matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/) && $id !== '00000000-0000-0000-0000-000000000000' && newData.hasChildren(['name', 'stock'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60 && !newData.val().matches(/^[\t\u000b\f \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]/) && !newData.val().matches(/[\t\u000b\f \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]$/) && !newData.val().beginsWith('\\n') && !newData.val().beginsWith('\\r') && !newData.val().beginsWith('\\u2028') && !newData.val().beginsWith('\\u2029') && !newData.val().endsWith('\\n') && !newData.val().endsWith('\\r') && !newData.val().endsWith('\\u2028') && !newData.val().endsWith('\\u2029')"
+        },
+        "type": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30 && !newData.val().matches(/^[\t\u000b\f \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]/) && !newData.val().matches(/[\t\u000b\f \u00a0\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]$/) && !newData.val().beginsWith('\\n') && !newData.val().beginsWith('\\r') && !newData.val().beginsWith('\\u2028') && !newData.val().beginsWith('\\u2029') && !newData.val().endsWith('\\n') && !newData.val().endsWith('\\r') && !newData.val().endsWith('\\u2028') && !newData.val().endsWith('\\u2029')"
+        },
+        "stock": {
+          ".validate": "newData.val() === 'Available' || newData.val() === 'Sold out'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "photos": {
+      "$id": {
+        ".read": "(auth != null && auth.uid === 'practice-owner-uid') || root.child('published').child($id).val() === true",
+        ".write": "auth != null && auth.uid === 'practice-owner-uid' && newData.exists()",
+        ".validate": "$id.matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/) && $id !== '00000000-0000-0000-0000-000000000000' && newData.hasChildren(['jpegBase64', 'width', 'height'])",
+        "jpegBase64": {
+          ".validate": "newData.isString() && newData.val().length <= 327680 && newData.val().beginsWith('/9j/') && newData.val().matches(/^([A-Za-z0-9+\\/]{4})*([A-Za-z0-9+\\/]{2}==|[A-Za-z0-9+\\/]{3}=)?$/)"
+        },
+        "width": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1280 && newData.val() % 1 === 0"
+        },
+        "height": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1280 && newData.val() % 1 === 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
