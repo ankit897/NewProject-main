@@ -115,7 +115,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Show exactly: “Copy this bag’s link or take a screenshot. DM the link or screenshot to @yourbagshop on Instagram to ask for the price.” Substitute the configured handle. Keep name, handle, stock and full photo together for the screenshot. Display the wrapping, selectable canonical Bag Link.
     - **Copy link** writes that URL to the clipboard during the tap; announce “Link copied” only on success. On denial/missing API, focus a read-only field with the same URL and “Press and hold to copy this link.” **Open Instagram** links to `https://www.instagram.com/{username}/` using the validated configured username. The visitor chooses the screenshot or link, enters a message, attaches and sends it on Instagram. The site never prefills, attaches or sends anything.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 4.2, 5.2, 5.3_
-  - [ ] 6.4 Write the property test for share-link identity
+  - [x] 6.4 Write the property test for share-link identity
     - **Property 4: Every sharing path names the same bag**
     - Vary valid IDs, configured origins, entry URLs and clipboard outcomes. Parsing the formatted link returns the original ID; displayed, clipboard and manual-copy values always equal that link.
     - **Validates: Requirements 2.3, 2.4, 4.2**
