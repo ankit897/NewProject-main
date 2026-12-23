@@ -119,7 +119,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - **Property 4: Every sharing path names the same bag**
     - Vary valid IDs, configured origins, entry URLs and clipboard outcomes. Parsing the formatted link returns the original ID; displayed, clipboard and manual-copy values always equal that link.
     - **Validates: Requirements 2.3, 2.4, 4.2**
-  - [ ] 6.5 Write the property test for stale reads
+  - [x] 6.5 Write the property test for stale reads
     - **Property 6: An old response cannot reopen a hidden bag**
     - Generate navigation, suspension, resume, error and out-of-order completion sequences. No old response can repaint a bag after a new read starts, fails or returns unavailable; only current confirmed data can be shown.
     - **Validates: Requirements 1.3, 4.3, 4.4**
