@@ -79,7 +79,7 @@ This is a plan, not a runbook to execute now. Classes 1–2 use local fixtures; 
     - Check malformed/extra fields, oversized photo, invalid marker, deletion and a publish with one invalid part. Assert the rejected multi-path write leaves **no** new bag, photo or marker. Also prove a valid owner publish succeeds.
     - _Requirements: 1.2, 1.3, 3.1, 3.2, 4.3, 4.4, 4.5, 5.1, 5.2, 7.5_
 
-- [ ] 4. Checkpoint: keep real data out until the local access checks pass
+- [x] 4. Checkpoint: keep real data out until the local access checks pass
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 3.1, 4.3, 4.4, 8.2_
 
